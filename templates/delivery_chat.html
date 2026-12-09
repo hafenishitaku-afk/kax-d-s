@@ -88,13 +88,19 @@
         </div>
     </div>
 
+
+
     <div style="margin-top: 20px; text-align: center;">
         {% if current_user == 'Driver' %}
             <a href="{{ url_for('driver_dashboard') }}" class="btn" style="text-decoration: none;">← Back to Dashboard</a>
+        {% elif current_user == 'Receiver' %}
+            <a href="{{ url_for('receiver_confirm') }}" class="btn" style="text-decoration: none;">← Back to Confirm</a>
         {% elif current_user == 'Sender' %}
             <a href="{{ url_for('sender_dashboard') }}" class="btn" style="text-decoration: none;">← Back to Dashboard</a>
         {% endif %}
     </div>
+
+
 </div>
 
 <script>
