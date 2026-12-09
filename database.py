@@ -1,6 +1,9 @@
 import sqlite3
 import os
 from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv()
 
 BASE = Path(__file__).resolve().parent
 DB = BASE / "kax.db"
@@ -46,14 +49,14 @@ def init_db():
     if is_postgres:
         execute_query(c, """
             CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id SERIAL PRIMARY KEY,
                 full_name TEXT NOT NULL,
                 phone TEXT UNIQUE NOT NULL,
                 username TEXT UNIQUE NOT NULL,
                 password_hash TEXT NOT NULL,
                 role TEXT DEFAULT 'sender', 
                 status TEXT DEFAULT 'Pending', 
-                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 license_path TEXT,
                 id_photo_path TEXT,
                 profile_photo_path TEXT,
@@ -64,12 +67,13 @@ def init_db():
                 id_number TEXT,
                 gender TEXT,
                 station_id INTEGER,
-                last_active TEXT    
-
+                last_active TEXT,
+                is_banned INTEGER DEFAULT 0,
+                twofa_enabled INTEGER DEFAULT 0,
+                twofa_required INTEGER DEFAULT 0
             );
         """)
-
-
+        
         execute_query(c, """
             CREATE TABLE IF NOT EXISTS pricing (
                 id SERIAL PRIMARY KEY,
@@ -77,8 +81,6 @@ def init_db():
                 price REAL NOT NULL
             );
         """)
-
-
 
         execute_query(c, """
             CREATE TABLE IF NOT EXISTS deliveries (
@@ -91,6 +93,9 @@ def init_db():
                 delivery_fee REAL NOT NULL,
                 status TEXT DEFAULT 'Pending', 
                 receiver_code TEXT UNIQUE NOT NULL,
+                pickup_address TEXT,
+                dropoff_address TEXT,
+                delivery_type TEXT DEFAULT 'Within Town',
                 hold_status INTEGER DEFAULT 0,
                 hold_reason TEXT,
                 sender_signature TEXT,
@@ -99,32 +104,20 @@ def init_db():
                 picked_up_at TIMESTAMP,
                 delivered_at TIMESTAMP,
                 commission_paid INTEGER DEFAULT 0,
-                delivery_type TEXT DEFAULT 'Within Town' 
-    
-                
+                delivery_order INTEGER DEFAULT 0
             );
         """)
-
 
         execute_query(c, """
             CREATE TABLE IF NOT EXISTS delivery_chat (
                 id SERIAL PRIMARY KEY,
                 delivery_id INTEGER REFERENCES deliveries(id) ON DELETE CASCADE,
-                sender_type TEXT NOT NULL, -- 'Sender', 'Driver', 'Receiver'
+                sender_type TEXT NOT NULL,
                 message TEXT,
                 audio_path TEXT,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
         """)
-
-        execute_query(c, """
-            ALTER TABLE deliveries ADD COLUMN IF NOT EXISTS pickup_address TEXT;
-            ALTER TABLE deliveries ADD COLUMN IF NOT EXISTS dropoff_address TEXT;
-            ALTER TABLE deliveries ADD COLUMN IF NOT EXISTS hold_status INTEGER DEFAULT 0;
-            ALTER TABLE deliveries ADD COLUMN IF NOT EXISTS hold_reason TEXT;
-            
-        """)
-
 
         execute_query(c, """
             CREATE TABLE IF NOT EXISTS user_2fa (
@@ -135,10 +128,6 @@ def init_db():
             );
         """)
 
-        # Add to users table
-        execute_query(c, "ALTER TABLE users ADD COLUMN IF NOT EXISTS is_banned INTEGER DEFAULT 0;")
-        
-        # Create reports table
         execute_query(c, """
             CREATE TABLE IF NOT EXISTS reports (
                 id SERIAL PRIMARY KEY,
@@ -160,6 +149,33 @@ def init_db():
             );
         """)
 
+        execute_query(c, """
+            CREATE TABLE IF NOT EXISTS stations (
+                id SERIAL PRIMARY KEY,
+                name TEXT NOT NULL,
+                address TEXT NOT NULL,
+                phone TEXT NOT NULL
+            );
+        """)
+
+        execute_query(c, """
+            CREATE TABLE IF NOT EXISTS audit_log (
+                id SERIAL PRIMARY KEY,
+                user_id INTEGER,
+                action TEXT NOT NULL,
+                details TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+        """)
+
+        execute_query(c, """
+            CREATE TABLE IF NOT EXISTS visitors (
+                id SERIAL PRIMARY KEY,
+                ip_address TEXT,
+                visit_date TEXT,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
+        """)
 
         execute_query(c, """
             CREATE TABLE IF NOT EXISTS settings (
@@ -167,7 +183,6 @@ def init_db():
                 value TEXT
             );
         """)
-
 
     else:
         c.executescript("""
@@ -184,17 +199,23 @@ def init_db():
                 id_photo_path TEXT,
                 profile_photo_path TEXT,
                 town TEXT,
-                security_word TEXT
+                security_word TEXT,
+                rejection_reason TEXT,
+                requires_reupload TEXT,
+                id_number TEXT,
+                gender TEXT,
+                station_id INTEGER,
+                last_active TEXT,
+                is_banned INTEGER DEFAULT 0,
+                twofa_enabled INTEGER DEFAULT 0,
+                twofa_required INTEGER DEFAULT 0
             );
 
-        
-        
             CREATE TABLE IF NOT EXISTS pricing (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 weight_range TEXT UNIQUE NOT NULL,
                 price REAL NOT NULL
             );
-
 
             CREATE TABLE IF NOT EXISTS deliveries (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -206,8 +227,9 @@ def init_db():
                 delivery_fee REAL NOT NULL,
                 status TEXT DEFAULT 'Pending', 
                 receiver_code TEXT UNIQUE NOT NULL,
-                pickup_address TEXT,       
-                dropoff_address TEXT,     
+                pickup_address TEXT,
+                dropoff_address TEXT,
+                delivery_type TEXT DEFAULT 'Within Town',
                 hold_status INTEGER DEFAULT 0,
                 hold_reason TEXT,
                 sender_signature TEXT,
@@ -216,8 +238,7 @@ def init_db():
                 picked_up_at TEXT,
                 delivered_at TEXT,
                 commission_paid INTEGER DEFAULT 0,
-                eta_minutes INTEGER,
-                delivery_type TEXT DEFAULT 'Within Town'
+                delivery_order INTEGER DEFAULT 0
             );
 
             CREATE TABLE IF NOT EXISTS delivery_chat (
@@ -229,7 +250,6 @@ def init_db():
                 created_at TEXT DEFAULT CURRENT_TIMESTAMP,
                 FOREIGN KEY (delivery_id) REFERENCES deliveries(id) ON DELETE CASCADE
             );
-            
 
             CREATE TABLE IF NOT EXISTS user_2fa (
                 user_id INTEGER PRIMARY KEY,
@@ -238,7 +258,7 @@ def init_db():
                 confirmed_at TEXT,
                 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
             );
-            
+
             CREATE TABLE IF NOT EXISTS reports (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 delivery_id INTEGER,
@@ -257,36 +277,33 @@ def init_db():
                 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
             );
 
+            CREATE TABLE IF NOT EXISTS stations (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                address TEXT NOT NULL,
+                phone TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS audit_log (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER,
+                action TEXT NOT NULL,
+                details TEXT,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP
+            );
+
+            CREATE TABLE IF NOT EXISTS visitors (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                ip_address TEXT,
+                visit_date TEXT,
+                created_at TEXT DEFAULT CURRENT_TIMESTAMP
+            );
 
             CREATE TABLE IF NOT EXISTS settings (
                 key TEXT PRIMARY KEY,
                 value TEXT
             );
         """)
-        execute_query(c, """
-            CREATE TABLE IF NOT EXISTS audit_log (
-                id SERIAL PRIMARY KEY,
-                user_id INTEGER,
-                action TEXT NOT NULL,
-                details TEXT,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            );
-
-        """)
-            
-        execute_query(c, """
-            CREATE TABLE IF NOT EXISTS visitors (
-                id SERIAL PRIMARY KEY,
-                ip_address TEXT,
-                visit_date TEXT,
-                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-            );
-        
-
-
-        """)
-
-        
         
     conn.commit()
     conn.close()
