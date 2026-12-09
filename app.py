@@ -174,16 +174,21 @@ def login():
     if session.get("user_id"):
         return redirect(url_for("dashboard"))
 
-
-    # ✅ Track visits to the login page
+    # ✅ TRACK VISITORS (Only once per IP per day)
     if request.method == "GET":
         try:
             ip = request.remote_addr or "Unknown"
             today = datetime.now().strftime("%Y-%m-%d")
             conn = db()
             c = conn.cursor()
-            execute_query(c, "INSERT INTO visitors (ip_address, visit_date) VALUES (?, ?)", (ip, today))
-            conn.commit()
+            
+            # Check if this IP already visited today
+            existing = execute_query(c, "SELECT id FROM visitors WHERE ip_address = ? AND visit_date = ?", (ip, today)).fetchone()
+            
+            if not existing:
+                execute_query(c, "INSERT INTO visitors (ip_address, visit_date) VALUES (?, ?)", (ip, today))
+                conn.commit()
+                
             conn.close()
         except Exception as e:
             print(f"Tracking error: {e}")
