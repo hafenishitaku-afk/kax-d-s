@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Application Status{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    
+    <!-- Back to login button -->
+    <div style="margin-bottom: 20px;">
+        <a href="{{ url_for('login') }}" style="color: #667085; text-decoration: none; font-weight: bold;">← Back to Main Login</a>
+    </div>
+
+    <div style="text-align: center; margin-bottom: 30px;">
+        <h1>Application Status</h1>
+        <p style="color: #667085;">Track the progress of your KAX Driver Application.</p>
+    </div>
+
+    <div class="card">
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label>Cellphone Number</label>
+            <input type="text" name="phone" required placeholder="e.g. 0811234567">
+            <button type="submit" style="width: 100%; background: #0d1f46; color: white; margin-top: 10px;">Check Status</button>
+        </form>
+    </div>
+
+    {% if status_data %}
+        <div class="card" style="border-top: 5px solid {% if status_data.status == 'Approved' %}#16834b{% elif status_data.status == 'Rejected' %}#dc3545{% else %}#a66300{% endif %}; padding: 30px;">
+            
+            <h2 style="margin-top: 0; color: #0d1f46;">Welcome, {{ status_data.full_name }}</h2>
+            <p style="color: #667085; margin-bottom: 25px;">Here is the latest update regarding your application.</p>
+            
+            <!-- Status Badge -->
+            <div style="padding: 12px; border-radius: 8px; margin-bottom: 25px; font-weight: bold; font-size: 16px; text-align: center; letter-spacing: 0.5px;
+                background: {% if status_data.status == 'Approved' %}#e8f7ef{% elif status_data.status == 'Rejected' %}#fdeceb{% else %}#fff8e1{% endif %};
+                color: {% if status_data.status == 'Approved' %}#16834b{% elif status_data.status == 'Rejected' %}#dc3545{% else %}#a66300{% endif %};">
+                
+                {% if status_data.status == 'Approved' %}
+                    ✓ FULLY APPROVED & ACTIVE
+                {% elif status_data.status == 'Pending Face-to-Face' %}
+                    📍 PENDING IN-PERSON VERIFICATION
+                {% elif status_data.status == 'Rejected' %}
+                    ⚠️ ACTION REQUIRED
+                {% else %}
+                    ⏳ UNDER REVIEW
+                {% endif %}
+            </div>
+
+            <div style="font-size: 15px; line-height: 1.7; color: #333;">
+                {% if status_data.status == 'Pending' %}
+                    <p><b>What happens next?</b></p>
+                    <p>Thank you for registering with KAX Delivery Services. Our onboarding team is currently reviewing your uploaded documents (ID, License, and Selfie) to ensure everything meets our safety standards.</p>
+                    <p>No action is required from you right now. Once the review is complete, we will update your status.</p>
+                    
+
+                {% elif status_data.status == 'Pending Face-to-Face' %}
+                    <p><b>Your documents are approved!</b></p>
+                    <p>To complete your onboarding and activate your driver account, please visit any registered KAX Station with your physical ID and Driver's License.</p>
+                    <div style="text-align:center; margin-top:20px;">
+                        <a href="{{ url_for('driver_stations') }}" class="btn" style="background: #17a2b8; color: white; text-decoration: none; padding: 10px 20px;">📍 View KAX Stations</a>
+                    </div>
+
+                {% elif status_data.status == 'Rejected' %}
+                    <p>Thanks for applying for KAX D-S. Your application was rejected due to:</p>
+                    <div style="background: #fdeceb; padding: 15px; border-left: 4px solid #dc3545; margin: 15px 0; font-weight: bold; color: #dc3545; font-size: 16px;">
+                        "{{ status_data.rejection_reason }}"
+                    </div>
+                    
+                    <p>Please update only the required document below. Do not re-apply from scratch.</p>
+
+                    <!-- ✅ THE RE-UPLOAD FORM -->
+                    <form method="post" action="{{ url_for('driver_fix_application', user_id=status_data.id) }}" enctype="multipart/form-data" style="background: #f8f9fa; padding: 20px; border-radius: 8px; border: 1px solid #ddd; margin-top: 20px;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        
+                        {% if status_data.requires_reupload == 'name' %}
+                            <label>Update Full Name</label>
+                            <input type="text" name="full_name" value="{{ status_data.full_name }}" required>
+                        {% elif status_data.requires_reupload == 'profile_photo' %}
+                            <label>Upload New Profile Photo (Selfie)</label>
+                            <input type="file" name="profile_photo" accept="image/*" required>
+                        {% elif status_data.requires_reupload == 'id_photo' %}
+                            <label>Upload New ID / Passport Photo</label>
+                            <input type="file" name="id_photo" accept="image/*" required>
+                        {% elif status_data.requires_reupload == 'license_photo' %}
+                            <label>Upload New Driver's License</label>
+                            <input type="file" name="license_photo" accept="image/*" required>
+                        {% else %}
+                            <label>Upload New Documents</label>
+                            <input type="file" name="generic_fix" required>
+                        {% endif %}
+
+                        <button type="submit" style="width: 100%; background: #16834b; color: white; padding: 10px; border: none; border-radius: 5px; font-weight: bold; margin-top: 10px;">Submit Update</button>
+                    </form>
+                    
+                {% elif status_data.status == 'Approved' %}
+                    <p><b>Welcome to the KAX Team!</b></p>
+                    <p>Your application has been fully verified and your account is active. You are now cleared to start accepting delivery requests, picking up packages, and earning money.</p>
+                    
+                    <div style="text-align:center; margin-top:30px;">
+                        <a href="{{ url_for('login') }}" class="btn" style="background:#16834b; color:white; text-decoration:none; padding: 12px 30px; font-size: 16px;">Log In to Driver Portal</a>
+                    </div>
+
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+
+{% endblock %}

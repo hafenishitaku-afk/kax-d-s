@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Manage Staff{% endblock %}
+
+{% block content %}
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+            <h1>👥 Staff & Managers</h1>
+            <p style="color: #667085;">Manage internal accounts, assign them to stations, and control access.</p>
+        </div>
+        <a href="{{ url_for('admin_create_user') }}" class="btn" style="text-decoration:none; background:#0d1f46; color:white;">+ Create Account</a>
+    </div>
+
+    <div class="card">
+        <table>
+            <tr>
+                <th>Photo</th>
+                <th>Details</th>
+                <th>Role & Station</th>
+                <th>Actions</th>
+            </tr>
+            {% for u in users %}
+            <tr>
+                <td>
+                    {% if u.profile_photo_path %}
+                        <img src="{{ url_for('static', filename=u.profile_photo_path) }}" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                    {% else %}
+                        <div style="width: 40px; height: 40px; border-radius: 50%; background: #eee; display:flex; align-items:center; justify-content:center; font-size:12px; color:#aaa;">N/A</div>
+                    {% endif %}
+                </td>
+                <td>
+                    <b>{{ u.full_name }}</b><br>
+                    <small>{{ u.phone }}</small><br>
+                    <small style="color:#667085;">ID: {{ u.id_number or '—' }} | {{ u.gender or '—' }}</small>
+                </td>
+                <td>
+                    <span style="padding: 3px 8px; border-radius: 5px; font-weight: bold; font-size: 11px; 
+                        background: {% if u.role == 'admin' %}#fdeceb{% elif u.role == 'manager' %}#e0f7fa{% else %}#f1f1f1{% endif %};
+                        color: {% if u.role == 'admin' %}#dc3545{% elif u.role == 'manager' %}#006064{% else %}#333{% endif %};">
+                        {{ u.role|capitalize }}
+                    </span>
+                    <br>
+                    <small style="color:#667085;">Station: {{ u.station_id or 'Head Office' }}</small>
+                </td>
+            
+
+
+                <td>
+                    {% if u.role != 'admin' %}
+                        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                            <a href="{{ url_for('admin_user_permissions', user_id=u.id) }}" style="background:#ffe500; color:#111; padding:5px 10px; border-radius:5px; text-decoration:none; font-size:12px; font-weight:bold;">🔒 Perms</a>
+                            <a href="{{ url_for('admin_edit_user', user_id=u.id) }}" style="background:#17a2b8; color:white; padding:5px 10px; border-radius:5px; text-decoration:none; font-size:12px; font-weight:bold;">✏️ Edit</a>
+                            
+                            <!-- ✅ RESET BUTTON -->
+                            <button type="button" onclick="document.getElementById('resetForm-{{ u.id }}').style.display='flex'" style="background:#a66300; color:white; border:none; padding:5px 10px; border-radius:5px; font-size:12px; font-weight:bold; cursor:pointer;">🔑 Reset</button>
+                            
+                            <form method="post" action="{{ url_for('admin_delete_user', user_id=u.id) }}" style="display:inline;" onsubmit="return confirm('Delete this staff member?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" style="background:#dc3545; color:white; border:none; padding:5px 10px; border-radius:5px; font-size:12px; font-weight:bold; cursor:pointer;">🗑️ Delete</button>
+                            </form>
+                        </div>
+
+                        <!-- ✅ RESET MODAL -->
+                        <div id="resetForm-{{ u.id }}" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
+                            <div class="card" style="max-width:300px; width:90%;">
+                                <h3>Reset Password</h3>
+                                <p style="font-size:12px; color:#667085;">For: {{ u.full_name }}</p>
+                                <form method="post" action="{{ url_for('admin_reset_password', user_id=u.id) }}">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <input type="text" name="new_password" required placeholder="Enter new password" style="width:100%; padding:10px; margin-bottom:15px;">
+                                    <div style="display:flex; gap:10px;">
+                                        <button type="submit" style="background:#16834b; color:white; padding:10px; border:none; border-radius:5px; cursor:pointer; width:100%;">Save</button>
+                                        <button type="button" onclick="document.getElementById('resetForm-{{ u.id }}').style.display='none'" style="background:#f1f1f1; padding:10px; border:none; border-radius:5px; cursor:pointer; width:100%;">Cancel</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    {% else %}
+                        <span style="color:#16834b; font-size:12px; font-weight:bold;">Full Access</span>
+                    {% endif %}
+                </td>
+
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+{% endblock %}

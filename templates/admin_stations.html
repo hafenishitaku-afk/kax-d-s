@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Manage Stations{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center;">
+    <div>
+        <h1>📍 KAX Stations</h1>
+        <p style="color: #667085;">Manage the physical locations where drivers go for face-to-face verification.</p>
+    </div>
+</div>
+
+
+{% if session.get('role') in ['admin', 'manager'] %}
+<!-- Add Station Form -->
+<div class="card" style="border-left: 5px solid #16834b;">
+    <h2>Add New Station</h2>
+    <form method="post" action="{{ url_for('admin_add_station') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div style="display:grid; grid-template-columns: 1fr 2fr 1fr; gap:15px; align-items:end;">
+            <div>
+                <label>Station Name</label>
+                <input type="text" name="name" required placeholder="e.g. KAX Windhoek Main">
+            </div>
+            <div>
+                <label>Address</label>
+                <input type="text" name="address" required placeholder="e.g. 123 Independence Ave">
+            </div>
+            <div>
+                <label>Phone Number</label>
+                <input type="text" name="phone" required placeholder="e.g. 081 123 4567">
+            </div>
+        </div>
+        <button type="submit" style="margin-top:15px; background:#16834b; color:white;">+ Add Station</button>
+    </form>
+</div>
+
+{% endif %}
+
+<!-- Station List -->
+<div class="card">
+    <h2>Current Stations</h2>
+    <table>
+        <tr>
+            <th>Station Name</th>
+            <th>Address</th>
+            <th>Phone</th>
+            {% if session.get('role') in ['admin', 'manager'] %}
+            <th>Actions</th>
+            {% endif %}
+        </tr>
+        {% for s in stations %}
+        <tr>
+            <td><b>{{ s.name }}</b></td>
+            <td>{{ s.address }}</td>
+            <td>{{ s.phone }}</td>
+            {% if session.get('role') in ['admin', 'manager'] %}
+            <td>
+                <div style="display:flex; gap:10px;">
+                    <!-- Edit Form (Inline) -->
+                    <form method="post" action="{{ url_for('admin_edit_station', station_id=s.id) }}" style="display:flex; gap:5px;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="text" name="name" value="{{ s.name }}" required style="padding:5px; font-size:12px; width:120px;">
+                        <input type="text" name="address" value="{{ s.address }}" required style="padding:5px; font-size:12px; width:150px;">
+                        <input type="text" name="phone" value="{{ s.phone }}" required style="padding:5px; font-size:12px; width:100px;">
+                        <button type="submit" style="background:#17a2b8; color:white; border:none; padding:5px 10px; border-radius:5px; font-size:12px; font-weight:bold; cursor:pointer;">Save</button>
+                    </form>
+
+                    <!-- Delete Button -->
+                    <form method="post" action="{{ url_for('admin_delete_station', station_id=s.id) }}" onsubmit="return confirm('Delete this station?');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" style="background:#dc3545; color:white; border:none; padding:5px 10px; border-radius:5px; font-size:12px; font-weight:bold; cursor:pointer;">Delete</button>
+                    </form>
+                </div>
+            </td>
+            {% endif %}
+        </tr>
+        {% else %}
+        <tr><td colspan="4" style="text-align:center; color:#667085;">No stations added yet.</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

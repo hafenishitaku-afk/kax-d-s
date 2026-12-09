@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Edit Sender{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 0 auto;">
+    <h1>✏️ Edit Sender: {{ user.full_name }}</h1>
+
+    <div class="card">
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <label>Full Name</label>
+            <input type="text" name="full_name" value="{{ user.full_name }}" required>
+            
+            <label>Phone Number (Username)</label>
+            <input type="text" name="phone" value="{{ user.phone }}" required>
+
+            <label>Town / City</label>
+            <input type="text" name="town" value="{{ user.town or '' }}" placeholder="e.g. Windhoek">
+
+            <button type="submit" style="width:100%; margin-top:15px; background:#16834b; color:white; border:none; padding:12px; border-radius:5px; font-weight:bold; cursor:pointer;">Save Changes</button>
+        </form>
+    </div>
+    
+    <div style="text-align:center; margin-top:15px;">
+        <a href="{{ url_for('admin_senders') }}" style="color:#667085; text-decoration:none; font-size:13px;">← Back to Senders</a>
+    </div>
+</div>
+{% endblock %}

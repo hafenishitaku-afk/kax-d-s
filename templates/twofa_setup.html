@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Setup 2FA{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 0 auto; text-align: center;">
+    <h1>🔐 Secure Your Account</h1>
+    <p style="color: #667085;">Scan this QR code with Google Authenticator or Authy.</p>
+
+    <div class="card">
+        <img src="{{ qr_data }}" alt="QR Code" style="max-width: 200px; border-radius: 8px; border: 1px solid #ddd; padding: 10px;">
+        
+        <details style="margin-top: 15px; text-align: left;">
+            <summary style="cursor: pointer; color: #667085; font-size: 13px;">Can't scan? Enter this code manually</summary>
+            <div style="background: #f8f9fa; padding: 10px; border-radius: 5px; margin-top: 8px; font-family: monospace; word-break: break-all;">
+                {{ secret }}
+            </div>
+        </details>
+    </div>
+
+    <div class="card">
+        <h3>Confirm Your Code</h3>
+        <p style="color: #667085;">Enter the 6-digit code from your app.</p>
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="text" name="code" placeholder="000000" required style="text-align: center; font-size: 24px; letter-spacing: 5px; padding: 10px; width: 100%;">
+            <button type="submit" style="width: 100%; margin-top: 15px;">✅ Verify & Enable 2FA</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

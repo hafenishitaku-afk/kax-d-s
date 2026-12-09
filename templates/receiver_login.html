@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Receiver Login - Track Package{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 0 auto; text-align: center;">
+    <div style="font-size: 60px; margin-bottom: 10px;">📦</div>
+    <h1>Track Your Package</h1>
+    <p style="color: #667085;">Enter your cell phone number and the unique code sent to you by the Sender.</p>
+
+    <div class="card" style="text-align: left;">
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <label>Your Cellphone Number</label>
+            <input type="text" name="phone" required placeholder="e.g. 0811234567">
+            
+            <label>Delivery Code (From the Sender)</label>
+            <input type="text" name="code" required placeholder="e.g. KAX-1234" style="text-transform: uppercase;">
+            
+            <button type="submit" style="width: 100%; margin-top: 10px; background: #0d1f46; color: white;">Find My Package</button>
+        </form>
+    </div>
+
+    <a href="{{ url_for('login') }}" style="display:inline-block; margin-top:20px; color:#667085; text-decoration:none;">← Back to Main Login</a>
+    
+</div>
+{% endblock %}

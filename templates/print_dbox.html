@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Print D-Box{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto; text-align: center;">
+    <h1>🖨️ Print Your D-Box</h1>
+    <p style="color: #667085; margin-bottom: 30px;">When a driver arrives, you must stand by the road holding this D-Box so they know you are the sender.</p>
+
+    <!-- The Visual Preview -->
+    <div style="border: 4px dashed #0d1f46; padding: 50px; background: white; margin-bottom: 30px; border-radius: 10px;">
+        <h1 style="font-size: 150px; color: #0d1f46; margin: 0; line-height: 1;">D</h1>
+        <h3 style="color: #ffe500; background: #0d1f46; display: inline-block; padding: 10px 20px; border-radius: 5px; margin-top: 20px;">KAX DELIVERY SERVICES</h3>
+        <p style="color: #667085; margin-top: 15px;">Official Sender Identification</p>
+    </div>
+
+    <!-- ✅ Download PDF Button -->
+    <a href="{{ url_for('download_dbox') }}" class="btn" style="background: #16834b; color: white; font-size: 18px; padding: 15px 30px; text-decoration: none; display: inline-block; border-radius: 5px; font-weight: bold;">
+        📥 Download & Print PDF
+    </a>
+    
+    <p style="font-size: 12px; color: #667085; margin-top: 15px;">
+        Tip: The PDF is formatted for A4 paper. Once printed, cut along the dashed line and keep it in your car or bag.
+    </p>
+</div>
+{% endblock %}

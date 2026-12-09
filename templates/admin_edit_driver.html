@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Edit Driver{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <h1>✏️ Edit Driver: {{ user.full_name }}</h1>
+
+    <div class="card">
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <label>Full Name</label>
+            <input type="text" name="full_name" value="{{ user.full_name }}" required>
+            
+            <label>Phone Number</label>
+            <input type="text" name="phone" value="{{ user.phone }}" required>
+
+            <label>Driver Status</label>
+            <select name="status" required>
+                <option value="Pending" {% if user.status == 'Pending' %}selected{% endif %}>Pending (Docs Review)</option>
+                <option value="Pending Face-to-Face" {% if user.status == 'Pending Face-to-Face' %}selected{% endif %}>Pending Face-to-Face</option>
+                <option value="Approved" {% if user.status == 'Approved' %}selected{% endif %}>Fully Approved</option>
+                <option value="Rejected" {% if user.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+            </select>
+
+            <button type="submit" style="width:100%; margin-top:15px; background:#16834b; color:white; border:none; padding:12px; border-radius:5px; font-weight:bold; cursor:pointer;">Save Changes</button>
+        </form>
+    </div>
+
+    <!-- ✅ View Uploaded Documents -->
+    <div class="card" style="background: #f8f9fa;">
+        <h3>Uploaded Documents</h3>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
+            {% if user.profile_photo_path %}
+                <a href="{{ url_for('static', filename=user.profile_photo_path) }}" target="_blank" class="btn" style="background:#17a2b8; color:white; text-decoration:none; padding:10px 15px; border-radius:5px;">👤 View Selfie</a>
+            {% endif %}
+            {% if user.id_photo_path %}
+                <a href="{{ url_for('static', filename=user.id_photo_path) }}" target="_blank" class="btn" style="background:#17a2b8; color:white; text-decoration:none; padding:10px 15px; border-radius:5px;">🪪 View ID</a>
+            {% endif %}
+            {% if user.license_path %}
+                <a href="{{ url_for('static', filename=user.license_path) }}" target="_blank" class="btn" style="background:#17a2b8; color:white; text-decoration:none; padding:10px 15px; border-radius:5px;">🚗 View License</a>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div style="text-align:center; margin-top:15px;">
+        <a href="{{ url_for('admin_drivers') }}" style="color:#667085; text-decoration:none; font-size:13px;">← Back to Drivers</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Staff Dashboard{% endblock %}
+
+{% block content %}
+    <h1>👔 Staff Dashboard</h1>
+    <p style="color: #667085;">Welcome back, {{ session.full_name }}. Here is the overview.</p>
+
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px;">
+        <div class="card" style="text-align: center; border-left: 5px solid #0d1f46;">
+            <h3 style="margin:0; color:#667085; font-size:14px;">Total Deliveries</h3>
+            <h1 style="font-size: 42px; margin: 10px 0;">{{ total_deliveries }}</h1>
+        </div>
+        <div class="card" style="text-align: center; border-left: 5px solid #a66300;">
+            <h3 style="margin:0; color:#a66300; font-size:14px;">Pending Requests</h3>
+            <h1 style="font-size: 42px; margin: 10px 0; color:#a66300;">{{ pending_deliveries }}</h1>
+        </div>
+        <div class="card" style="text-align: center; border-left: 5px solid #16834b;">
+            <h3 style="margin:0; color:#16834b; font-size:14px;">Active on Road</h3>
+            <h1 style="font-size: 42px; margin: 10px 0; color:#16834b;">{{ active_deliveries }}</h1>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Quick Actions</h2>
+        <p style="color:#667085;">Access your permitted tools below.</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:15px;">
+            {% if can_view_admin_drivers %}
+                <a href="{{ url_for('admin_drivers') }}" class="btn" style="text-decoration:none; background:#0d1f46; color:white;">🚗 Manage Drivers</a>
+            {% endif %}
+            {% if can_view_admin_deliveries %}
+                <a href="{{ url_for('admin_deliveries') }}" class="btn" style="text-decoration:none; background:#17a2b8; color:white;">📋 View Deliveries</a>
+            {% endif %}
+            {% if can_view_admin_reports %}
+                <a href="{{ url_for('admin_reports') }}" class="btn" style="text-decoration:none; background:#dc3545; color:white;">🚩 View Reports</a>
+            {% endif %}
+            {% if can_view_admin_stations %}
+                <a href="{{ url_for('admin_stations') }}" class="btn" style="text-decoration:none; background:#ffe500; color:#111;">📍 View Stations</a>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

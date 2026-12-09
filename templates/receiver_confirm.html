@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Confirm Delivery{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 0 auto;">
+    
+    <!-- Header -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h1 style="margin: 0;">✅ Confirm Delivery</h1>
+        <a href="{{ url_for('receiver_login') }}" style="background: #f1f1f1; color: #333; padding: 10px 15px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 14px;">← Back</a>
+    </div>
+    
+    <p style="color: #667085; margin-bottom: 20px;">Please confirm you have received the package from the driver.</p>
+
+    <!-- Package Details -->
+    <div class="card" style="background: #f8f9fa;">
+        <h3 style="margin-top: 0; color: #0d1f46;">Package Details:</h3>
+        <p style="margin: 5px 0;"><b>Item:</b> {{ delivery.item_description }}</p>
+        <p style="margin: 5px 0;"><b>Status:</b> <span style="color: #16834b; font-weight: bold;">{{ delivery.status }}</span></p>
+    </div>
+
+    <!-- Chat Button (Full width, prominent) -->
+    <a href="{{ url_for('delivery_chat', delivery_id=delivery.id) }}" style="display: block; width: 100%; text-align: center; background: #17a2b8; color: white; padding: 15px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 16px; margin-bottom: 20px; box-sizing: border-box;">
+        💬 Need to talk to the driver? Open Chat
+    </a>
+
+    <!-- Signature Form -->
+    <div class="card">
+        <form method="post" onsubmit="return confirm('Are you sure you have the package in your hands?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <label style="display:block; margin-bottom:10px; font-weight: bold;">Sign below to confirm receipt:</label>
+            
+            <!-- Signature Canvas -->
+            <canvas id="signatureCanvas" style="border:1px solid #ddd;width:100%;height:150px;border-radius:8px;touch-action:none; background:#fff;"></canvas>
+            
+            <button type="button" onclick="clearSignature()" style="margin-top:10px; background:#f1f1f1; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer;">Clear Signature</button>
+            
+            <input type="hidden" name="signature_data" id="signatureData">
+            
+            <button type="submit" style="width:100%; margin-top:20px; background:#16834b; color:white; font-size:16px; border: none; padding: 15px; border-radius: 8px; cursor: pointer; font-weight: bold;">
+                📦 I Have Received the Package
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // ✅ Signature Pad Logic
+    var canvas = document.getElementById('signatureCanvas');
+    var ctx = canvas.getContext('2d');
+    var drawing = false;
+
+    canvas.width = canvas.offsetWidth;
+    canvas.height = 150;
+
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    canvas.addEventListener('mousedown', function(e) {
+        drawing = true;
+        var rect = canvas.getBoundingClientRect();
+        ctx.beginPath();
+        ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+    });
+
+    canvas.addEventListener('mousemove', function(e) {
+        if (drawing) {
+            var rect = canvas.getBoundingClientRect();
+            ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+            ctx.stroke();
+        }
+    });
+
+    canvas.addEventListener('mouseup', function() {
+        drawing = false;
+        document.getElementById('signatureData').value = canvas.toDataURL();
+    });
+
+    canvas.addEventListener('touchstart', function(e) {
+        e.preventDefault();
+        drawing = true;
+        var rect = canvas.getBoundingClientRect();
+        var touch = e.touches[0];
+        ctx.beginPath();
+        ctx.moveTo(touch.clientX - rect.left, touch.clientY - rect.top);
+    });
+
+    canvas.addEventListener('touchmove', function(e) {
+        e.preventDefault();
+        if (drawing) {
+            var rect = canvas.getBoundingClientRect();
+            var touch = e.touches[0];
+            ctx.lineTo(touch.clientX - rect.left, touch.clientY - rect.top);
+            ctx.stroke();
+        }
+    });
+
+    canvas.addEventListener('touchend', function(e) {
+        e.preventDefault();
+        drawing = false;
+        document.getElementById('signatureData').value = canvas.toDataURL();
+    });
+
+    function clearSignature() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        document.getElementById('signatureData').value = '';
+    }
+</script>
+{% endblock %}

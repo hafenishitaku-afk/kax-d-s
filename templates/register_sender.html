@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Sender Registration{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 0 auto; text-align: center;">
+    <h1>📦 Join KAX D-S</h1>
+    <p style="color: #667085;">Create an account to start sending packages safely.</p>
+
+    <div class="card" style="text-align: left;">
+        <form method="post">
+            <!-- CSRF Token -->
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <label>Full Name</label>
+            <input type="text" name="full_name" required placeholder="e.g. Jane Doe">
+            
+            <label>Cellphone Number (This will be your username)</label>
+            <input type="text" name="phone" required placeholder="e.g. 0811234567">
+            
+            <label>Password</label>
+            <input type="password" name="password" required placeholder="Create a strong password">
+
+            <label>Security Word (For password recovery)</label>
+            <input type="text" name="security_word" required placeholder="e.g. My first dog's name">
+
+
+            <label>Town / City</label>
+            <select name="town" required>
+                <option value="">Select your town...</option>
+                {% for t in towns %}
+                <option value="{{ t }}">{{ t }}</option>
+                {% endfor %}
+            </select>   
+                       
+            
+            <button type="submit" style="width: 100%; margin-top: 10px;">Create Account</button>
+        </form>
+
+        <p style="text-align: center; margin-top: 20px; font-size: 13px; color: #667085;">
+            Already have an account? <a href="{{ url_for('login') }}" style="color: #0d1f46; font-weight: bold;">Log in here</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

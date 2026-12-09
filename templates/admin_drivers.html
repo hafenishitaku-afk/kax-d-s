@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Manage Drivers{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h2>Driver Management</h2>
+        <p style="color: #667085;">Review documents and approve drivers.</p>
+        
+        <table>
+            <tr>
+                <th>Driver Details</th>
+                <th>Documents</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+            {% for d in drivers %}
+            <tr>
+                <td>
+                    <b>{{ d.full_name }}</b><br>
+                    <small>{{ d.phone }}</small>
+                </td>
+                <td>
+                    <div style="display: flex; gap: 5px;">
+                        {% if d.profile_photo_path %}
+                        <a href="{{ url_for('static', filename=d.profile_photo_path) }}" target="_blank" class="btn small" style="background:#17a2b8; color:white; text-decoration:none; padding:5px; border-radius:3px; font-size:11px;">👤 Selfie</a>
+                        {% endif %}
+                        {% if d.id_photo_path %}
+                        <a href="{{ url_for('static', filename=d.id_photo_path) }}" target="_blank" class="btn small" style="background:#17a2b8; color:white; text-decoration:none; padding:5px; border-radius:3px; font-size:11px;">🪪 ID</a>
+                        {% endif %}
+                        {% if d.license_path %}
+                        <a href="{{ url_for('static', filename=d.license_path) }}" target="_blank" class="btn small" style="background:#17a2b8; color:white; text-decoration:none; padding:5px; border-radius:3px; font-size:11px;">🚗 License</a>
+                        {% endif %}
+                    </div>
+                </td>
+                <td>
+                    <span style="padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 12px;
+                        background: {% if d.status == 'Approved' %}#e8f7ef{% else %}#fff8e1{% endif %};
+                        color: {% if d.status == 'Approved' %}#16834b{% else %}#a66300{% endif %};">
+                        {{ d.status }}
+                    </span>
+                </td>
+
+
+
+                <td>
+                    {% if d.status == 'Pending' %}
+                        <form method="post" action="{{ url_for('approve_driver_step1', driver_id=d.id) }}" style="display:inline;" onsubmit="return confirm('Are their documents valid? They will need to visit a station next.');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" style="background: #17a2b8; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-weight:bold;">✅ Approve Docs</button>
+                        </form>
+                    {% elif d.status == 'Pending Face-to-Face' %}
+                        <form method="post" action="{{ url_for('approve_driver_step2', driver_id=d.id) }}" style="display:inline;" onsubmit="return confirm('Have you physically verified their ID and License?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" style="background: #16834b; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-weight:bold;">✅ Fully Approve</button>
+                        </form>
+                    {% endif %}
+
+                    {% if d.status != 'Approved' %}
+                        <!-- Rejection Form -->
+                        <div style="margin-top: 10px;">
+                            
+
+                            <form method="post" action="{{ url_for('reject_driver', driver_id=d.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="text" name="reason" required placeholder="Type rejection reason (e.g. Blurry ID)..." style="padding: 5px; font-size: 12px; border: 1px solid #dc3545; border-radius: 3px; margin-bottom: 5px;">
+                                
+                                <!-- ✅ ADD THIS DROPDOWN -->
+                                <select name="requires_reupload" required style="padding: 5px; font-size: 12px; border: 1px solid #dc3545; border-radius: 3px; margin-bottom: 5px; width: 100%;">
+                                    <option value="">What needs to be fixed?</option>
+                                    <option value="name">Name / Details</option>
+                                    <option value="profile_photo">Profile Photo (Selfie)</option>
+                                    <option value="id_photo">ID / Passport Photo</option>
+                                    <option value="license_photo">Driver's License</option>
+                                </select>
+
+                                <button type="submit" style="background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-weight:bold; width: 100%;">❌ Reject Application</button>
+                            </form>
+
+
+                        </div>
+        
+                    {% endif %}
+                    
+                    <div style="display:flex; gap:5px; margin-top:10px; flex-wrap:wrap;">
+                        <a href="{{ url_for('admin_edit_user', user_id=d.id) }}" style="background:#17a2b8; color:white; padding:5px 10px; border-radius:5px; text-decoration:none; font-size:12px; font-weight:bold;">✏️ Edit</a>
+                        
+                        <button type="button" onclick="document.getElementById('resetForm-{{ d.id }}').style.display='flex'" style="background:#a66300; color:white; border:none; padding:5px 10px; border-radius:5px; font-size:12px; font-weight:bold; cursor:pointer;">🔑 Reset</button>
+                        
+                        <form method="post" action="{{ url_for('admin_delete_user', user_id=d.id) }}" style="display:inline;" onsubmit="return confirm('Delete this driver permanently?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" style="background:#dc3545; color:white; border:none; padding:5px 10px; border-radius:5px; font-size:12px; font-weight:bold; cursor:pointer;">🗑️ Delete</button>
+                        </form>
+                    </div>
+
+                    <!-- Reset Password Modal -->
+                    <div id="resetForm-{{ d.id }}" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:9999; align-items:center; justify-content:center;">
+                        <div class="card" style="max-width:300px; width:90%;">
+                            <h3>Reset Driver Password</h3>
+                            <form method="post" action="{{ url_for('admin_reset_password', user_id=d.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="text" name="new_password" required placeholder="Enter new password" style="width:100%; padding:10px; margin-bottom:15px;">
+                                <div style="display:flex; gap:10px;">
+                                    <button type="submit" style="background:#16834b; color:white; padding:10px; border:none; border-radius:5px; cursor:pointer; width:100%;">Save</button>
+                                    <button type="button" onclick="document.getElementById('resetForm-{{ d.id }}').style.display='none'" style="background:#f1f1f1; padding:10px; border:none; border-radius:5px; cursor:pointer; width:100%;">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </td>
+
+            </tr>            
+            {% else %}
+            <tr><td colspan="4" style="text-align: center;">No drivers registered yet.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+{% endblock %}

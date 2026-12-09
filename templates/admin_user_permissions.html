@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Permissions{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <h1>🔒 Manage Permissions</h1>
+    <p style="color: #667085;">Select which sensitive pages <b>{{ user.full_name }}</b> is allowed to view.</p>
+
+    <div class="card">
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <div style="display:flex; flex-direction:column; gap:15px; margin-bottom:20px;">
+                {% for key, data in sensitive_pages.items() %}
+                <label style="display:flex; align-items:center; gap:10px; font-weight:bold; cursor:pointer;">
+                    <input type="checkbox" name="{{ key }}" value="1" style="width:20px; height:20px; margin:0;" {% if key in user_perms %}checked{% endif %}>
+                    {{ data.label }}
+                </label>
+                {% endfor %}
+            </div>
+
+            <button type="submit" style="width:100%; background:#16834b; color:white; border:none; padding:12px; border-radius:5px; font-weight:bold; cursor:pointer;">💾 Save Permissions</button>
+        </form>
+        <div style="text-align:center; margin-top:15px;">
+            <a href="{{ url_for('admin_users') }}" style="color:#667085; text-decoration:none; font-size:13px;">← Back to Staff List</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

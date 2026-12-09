@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Driver Commissions{% endblock %}
+
+{% block content %}
+    <h1>💰 Driver Commissions</h1>
+    <p style="color: #667085;">Track how much each driver owes KAX D-S (40% of every delivery).</p>
+
+    <div class="card">
+        <table>
+            <tr>
+                <th>Driver Name</th>
+                <th>Phone</th>
+                <th>Amount Owed</th>
+                <th>Total Paid</th>
+                <th>Action</th>
+            </tr>
+            {% for d in drivers %}
+            <tr>
+                <td><b>{{ d.name }}</b></td>
+                <td>{{ d.phone }}</td>
+                <td>
+                    {% if d.owed > 0 %}
+                        <span style="color: #dc3545; font-weight: bold; font-size: 16px;">N$ {{ "%.2f"|format(d.owed) }}</span>
+                    {% else %}
+                        <span style="color: #16834b;">N$ 0.00</span>
+                    {% endif %}
+                </td>
+                <td>N$ {{ "%.2f"|format(d.paid) }}</td>
+                <td>
+                    {% if d.owed > 0 %}
+                    <form method="post" action="{{ url_for('mark_commission_paid', driver_id=d.id) }}" style="display:inline;" onsubmit="return confirm('Have you received the N$ {{ d.owed }} from this driver?');">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" style="background: #16834b; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: bold;">✅ Mark as Paid</button>
+                    </form>
+                    {% endif %}
+                </td>
+
+
+                <td>
+                    {% if d.owed > 0 %}
+                    <div style="display:flex; gap:5px;">
+                        <form method="post" action="{{ url_for('mark_commission_paid', driver_id=d.id) }}" style="display:inline;" onsubmit="return confirm('Confirm you received the N$ {{ d.owed }} from this driver?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" style="background: #16834b; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: bold;">✅ Paid</button>
+                        </form>
+                        
+                        <!-- ✅ REWARD BUTTON -->
+                        <form method="post" action="{{ url_for('reward_driver', driver_id=d.id) }}" style="display:inline;" onsubmit="return confirm('Reward this driver with 100% commission? KAX will not collect this N$ {{ d.owed }}.');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" style="background: #a66300; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: bold;">🎁 Reward</button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </td>
+
+
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+    <h1>🚩 User Reports</h1>
+    <p style="color: #667085;">Review reports from drivers and ban users who violate our terms.</p>
+
+    <div class="card">
+        <table>
+            <tr>
+                <th>Date</th>
+                <th>Reported User (Phone)</th>
+                <th>Reported By</th>
+                <th>Reason</th>
+                <th>Delivery Item</th>
+                <th>Action</th>
+            </tr>
+            {% for r in reports %}
+            <tr>
+                <td>{{ r.created_at[:10] }}</td>
+                <!-- <td><b>{{ r.reported_name }}</b></td> -->
+
+                <td>
+                    <b>{{ r.reported_name }}</b><br>
+                    <small>{{ r.reported_phone }}</small><br>
+                    {% if r.is_banned == 1 %}
+                        <span style="background:#dc3545; color:white; padding:2px 5px; border-radius:3px; font-size:10px; font-weight:bold;">BANNED</span>
+                    {% else %}
+                        <span style="background:#e8f7ef; color:#16834b; padding:2px 5px; border-radius:3px; font-size:10px; font-weight:bold;">ACTIVE</span>
+                    {% endif %}
+                </td>
+
+                <td>{{ r.reporter_name }}</td>
+                <td style="color: #dc3545;">{{ r.reason }}</td>
+                <td>{{ r.item_description or '—' }}</td>
+
+                <td>
+                    <div style="display:flex; gap:5px;">
+                        <!-- Ban/Unban Button -->
+                        <form method="post" action="{{ url_for('ban_user', user_id=r.reported_user_id) }}" style="display:inline;" onsubmit="return confirm('Ban or Unban this user?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" style="background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size:12px; font-weight:bold;">
+                                🚫 Ban/Unban
+                            </button>
+                        </form>
+                        
+                        <!-- Resolve Report Button -->
+                        <form method="post" action="{{ url_for('resolve_report', report_id=r.id) }}" style="display:inline;" onsubmit="return confirm('Mark this report as resolved and remove it?');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" style="background: #16834b; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; font-size:12px; font-weight:bold;">
+                                ✅ Resolve
+                            </button>
+                        </form>
+                    </div>
+                </td>
+
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" style="text-align: center; color: #667085;">No reports yet. The community is behaving well!</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+{% endblock %}

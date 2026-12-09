@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+    <h1>📜 System Audit Log</h1>
+    <p style="color: #667085;">A record of every critical action taken by Admins and Staff.</p>
+    <div class="card">
+        <table>
+            <tr>
+                <th>Date & Time</th>
+                <th>User</th>
+                <th>Action</th>
+                <th>Details</th>
+            </tr>
+            {% for log in logs %}
+            <tr>
+                <td>{{ log.created_at[:16] }}</td>
+                <td><b>{{ log.admin_name or 'System' }}</b></td>
+                <td><span style="background:#f1f1f1; padding:3px 8px; border-radius:5px; font-family:monospace; font-weight:bold; font-size:12px;">{{ log.action }}</span></td>
+                <td>{{ log.details }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+{% endblock %}

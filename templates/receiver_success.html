@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card" style="text-align:center; padding:50px;">
+    <h1 style="color:#16834b; font-size:50px;">🎉</h1>
+    <h2>Delivery Confirmed!</h2>
+    <p>Thank you for using KAX D-S. Your package has been successfully delivered and signed for.</p>
+    <a href="{{ url_for('receiver_login') }}" class="btn" style="text-decoration:none;">Done</a>
+</div>
+{% endblock %}

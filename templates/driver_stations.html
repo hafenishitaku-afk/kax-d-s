@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <div style="margin-bottom: 20px;">
+        <a href="{{ url_for('driver_status') }}" style="color: #667085; text-decoration: none; font-weight: bold;">← Back to Status</a>
+    </div>
+    <h1>📍 KAX Verification Stations</h1>
+    <p style="color: #667085;">Please visit the station closest to you with your physical ID and Driver's License.</p>
+    
+    {% for s in stations %}
+    <div class="card" style="border-left: 4px solid #0d1f46;">
+        <h3 style="margin-top: 0;">{{ s.name }}</h3>
+        <p style="margin: 5px 0;"><b>Address:</b> {{ s.address }}</p>
+        <p style="margin: 5px 0;"><b>Phone:</b> {{ s.phone }}</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

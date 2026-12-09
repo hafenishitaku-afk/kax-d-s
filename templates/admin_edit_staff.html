@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Edit Staff{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 0 auto;">
+    <h1>✏️ Edit {{ user.full_name }}</h1>
+
+    <div class="card">
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <label>Full Name</label>
+            <input type="text" name="full_name" value="{{ user.full_name }}" required>
+            
+            <label>Phone Number (Username)</label>
+            <input type="text" name="phone" value="{{ user.phone }}" required>
+
+            <label>ID / Passport Number</label>
+            <input type="text" name="id_number" value="{{ user.id_number or '' }}" required>
+            
+            <label>Gender</label>
+            <select name="gender" required>
+                <option value="Male" {% if user.gender == 'Male' %}selected{% endif %}>Male</option>
+                <option value="Female" {% if user.gender == 'Female' %}selected{% endif %}>Female</option>
+                <option value="Other" {% if user.gender == 'Other' %}selected{% endif %}>Other</option>
+            </select>
+
+            <label>Assign to Station</label>
+            <select name="station_id">
+                <option value="">Head Office (No specific station)</option>
+                {% for s in stations %}
+                <option value="{{ s.id }}" {% if user.station_id|string == s.id|string %}selected{% endif %}>{{ s.name }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" style="width:100%; margin-top:15px; background:#16834b; color:white; border:none; padding:12px; border-radius:5px; font-weight:bold; cursor:pointer;">Save Changes</button>
+        </form>
+        <div style="text-align:center; margin-top:15px;">
+            <a href="{{ url_for('admin_users') }}" style="color:#667085; text-decoration:none; font-size:13px;">← Back to Staff List</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

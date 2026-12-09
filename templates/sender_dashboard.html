@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}My Deliveries{% endblock %}
+
+{% block content %}
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1>📦 My Deliveries</h1>
+            <p style="color: #667085;">Track your packages and see your driver details.</p>
+        </div>
+        <a href="{{ url_for('sender_request') }}" class="btn" style="text-decoration: none; padding: 10px 20px;">+ Request New Delivery</a>
+        <a href="{{ url_for('print_dbox') }}" class="btn" style="background:#0d1f46; color:white; text-decoration:none;">🖨️ Print D-Box</a>
+    </div>
+
+    <div class="card">
+        <table>
+            <tr>
+                <th>Date</th>
+                <th>Item</th>
+                <th>Receiver Phone</th>
+                <th>Fee</th>
+                <th>Status</th>
+                <th>Receiver Code</th>
+                <th>Driver Status</th>
+                <th>Action</th> <!-- ✅ ADDED ACTION COLUMN -->
+            </tr>
+            {% for d in deliveries %}
+            <tr>
+                <td>{{ d.created_at[:10] }}</td>
+                <td><b>{{ d.item_description }}</b></td>
+                <td>{{ d.receiver_phone }}</td>
+                <td>N$ {{ "%.2f"|format(d.delivery_fee) }}</td>
+                <td>
+                    <span style="padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 12px;
+                        background: {% if d.status == 'Pending' %}#fff8e1{% elif d.status == 'Accepted' %}#e0f7fa{% elif d.status == 'PickedUp' %}#e8f7ef{% elif d.status == 'Delivered' %}#e8f7ef{% else %}#fdeceb{% endif %};
+                        color: {% if d.status == 'Pending' %}#a66300{% elif d.status == 'Accepted' %}#006064{% elif d.status == 'PickedUp' %}#16834b{% elif d.status == 'Delivered' %}#16834b{% else %}#dc3545{% endif %};">
+                        {{ d.status }}
+                    </span>
+                </td>
+
+                <td>
+                    {% if d.status == 'Pending' %}
+                        <i style="color:#a66300;">Pending...</i>
+                    {% else %}
+                        <div style="background: #0d1f46; color: #ffe500; padding: 8px; border-radius: 5px; text-align: center; font-family: monospace; font-size: 18px; font-weight: bold; letter-spacing: 2px;">
+                            {{ d.receiver_code }}
+                        </div>
+                        <small style="color: #667085; display:block; text-align:center; margin-top:5px;">Send this to Receiver</small>
+                    {% endif %}
+                </td>
+
+
+
+                <td>
+                    {% if d.driver_name %}
+                        <b>{{ d.driver_name }}</b><br>
+                        <small style="color: #16834b; font-weight: bold;">🏃‍♂️ Sorted in {{ d.eta_minutes or 15 }} mins</small><br>
+                        <small>{{ d.driver_phone }}</small>
+                    {% else %}
+                        <span style="color: #667085;">Waiting for driver...</span>
+                    {% endif %}
+                </td>
+
+
+                <td>
+                    <!-- ✅ ADDED CHAT BUTTON -->
+                    {% if d.driver_name %}
+                        <a href="{{ url_for('delivery_chat', delivery_id=d.id) }}" class="btn" style="background: #17a2b8; color: white; padding: 5px 10px; text-decoration: none; border-radius: 5px; font-size: 13px;">💬 Chat</a>
+                    {% else %}
+                        <span style="color: #667085; font-size: 12px;">—</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="8" style="text-align: center; color: #667085; padding: 20px;">
+                    You haven't requested any deliveries yet.
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+{% endblock %}

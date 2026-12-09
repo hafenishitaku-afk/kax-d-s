@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}All Deliveries{% endblock %}
+
+{% block content %}
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+            <h1>📋 All Deliveries</h1>
+            <p style="color:#667085;">Edit or delete any delivery in the system.</p>
+        </div>
+        {% if session.get('role') in ['admin', 'manager'] %}
+        <a href="{{ url_for('admin_financials') }}" class="btn" style="text-decoration:none;">💰 Financials</a>
+        {% endif %}
+    </div>
+
+    <div class="card" style="overflow-x:auto;">
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Date</th>
+                <th>Sender</th>
+                <th>Driver</th>
+                <th>Item</th>
+                {% if session.get('role') in ['admin', 'manager'] %}
+                <th>Fee</th>
+                {% endif %}
+                <th>Status</th>
+                {% if session.get('role') in ['admin', 'manager'] %}
+                <th>Actions</th>
+                {% endif %}
+            </tr>
+            {% for d in deliveries %}
+            <tr>
+                <td>#{{ d.id }}</td>
+                <td>{{ (d.created_at|string)[:10] }}</td>
+                <td>{{ d.sender_name or '—' }}</td>
+                <td>{{ d.driver_name or '—' }}</td>
+                <td>{{ d.item_description }}</td>
+                {% if session.get('role') in ['admin', 'manager'] %}
+                <td>N$ {{ "%.2f"|format(d.delivery_fee) }}</td>
+                {% endif %}
+                <td>
+                    <span style="padding: 4px 8px; border-radius: 5px; font-size: 12px; font-weight: bold;
+                        background: {% if d.status == 'Delivered' %}#e8f7ef{% elif d.status == 'Pending' %}#fff8e1{% else %}#e0f7fa{% endif %};
+                        color: {% if d.status == 'Delivered' %}#16834b{% elif d.status == 'Pending' %}#a66300{% else %}#006064{% endif %};">
+                        {{ d.status }}
+                    </span>
+                </td>
+                {% if session.get('role') in ['admin', 'manager'] %}
+                <td>
+                    <div style="display:flex; gap:5px;">
+                        <a href="{{ url_for('admin_edit_delivery', delivery_id=d.id) }}" style="background:#17a2b8; color:white; padding:5px 10px; border-radius:5px; text-decoration:none; font-size:12px; font-weight:bold;">✏️ Edit</a>
+                        <form method="post" action="{{ url_for('admin_delete_delivery', delivery_id=d.id) }}" style="display:inline;" onsubmit="return confirm('Delete delivery #{{ d.id }}? This cannot be undone.');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" style="background:#dc3545; color:white; border:none; padding:5px 10px; border-radius:5px; font-size:12px; font-weight:bold; cursor:pointer;">🗑️ Delete</button>
+                        </form>
+                    </div>
+                </td>
+               {% endif %}
+
+            </tr>
+            {% else %}
+            <tr><td colspan="8" style="text-align:center; color:#667085;">No deliveries yet.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+{% endblock %}

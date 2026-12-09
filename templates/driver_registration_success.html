@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Application Received{% endblock %}
+
+{% block content %}
+<div style="max-width: 700px; margin: 0 auto;">
+    <div style="text-align: center; margin-bottom: 30px;">
+        <h1>🎉 Welcome to the KAX Team!</h1>
+        <p style="color: #667085; font-size: 16px;">Your driver application has been successfully submitted.</p>
+    </div>
+
+    <div class="card" style="border-top: 5px solid #16834b;">
+        <h2>What happens next?</h2>
+        <div style="display: flex; flex-direction: column; gap: 15px; margin-top: 20px;">
+            <div style="display: flex; gap: 15px; align-items: flex-start;">
+                <div style="background: #e8f7ef; color: #16834b; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0;">1</div>
+                <div>
+                    <b>Document Review</b>
+                    <p style="color: #667085; margin: 5px 0 0 0; font-size: 14px;">Our team is currently checking your ID, License, and Selfie. This usually takes a few hours.</p>
+                </div>
+            </div>
+            <div style="display: flex; gap: 15px; align-items: flex-start;">
+                <div style="background: #fff8e1; color: #a66300; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0;">2</div>
+                <div>
+                    <b>Face-to-Face Verification</b>
+                    <p style="color: #667085; margin: 5px 0 0 0; font-size: 14px;">If your documents are good, you will be asked to visit a KAX Station with your physical ID, and Driver's License for a quick verification.</p>
+                </div>
+            </div>
+            <div style="display: flex; gap: 15px; align-items: flex-start;">
+                <div style="background: #0d1f46; color: white; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0;">3</div>
+                <div>
+                    <b>Start Earning</b>
+                    <p style="color: #667085; margin: 5px 0 0 0; font-size: 14px;">Once fully approved, log in and start accepting deliveries immediately.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="background: #f8f9fa;">
+        <h2>Why drive with KAX D-S?</h2>
+        <ul style="color: #333; line-height: 1.8; padding-left: 20px;">
+            <li><b>Fair Pay (60/40 Split):</b> You keep 60% of every delivery fee. We only take 40% to keep the platform running and secure.</li>
+            <li><b>Weekly Bonuses:</b> Deliver a certain number of packages in a week and we reward you with 100% of your earnings (0% commission)!</li>
+            <li><b>Trusted System:</b> Senders use a physical "D-Box" so you never pick up the wrong package or deal with scams.</li>
+        </ul>
+    </div>
+
+    <div style="text-align: center; margin-top: 30px;">
+        <!-- Directs to the status page and pre-fills their phone number -->
+        <a href="{{ url_for('driver_status') }}" class="btn" style="background: #0d1f46; color: white; text-decoration: none; padding: 12px 25px; font-size: 16px;">Check My Application Status</a>
+        <p style="font-size: 12px; color: #667085; margin-top: 10px;">Tip: Use your phone number <b>{{ phone }}</b> to check your status.</p>
+    </div>
+</div>
+{% endblock %}

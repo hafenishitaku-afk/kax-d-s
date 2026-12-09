@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Confirm Pickup{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 0 auto;">
+    <h1>✍️ Confirm Pickup</h1>
+    <p>Please confirm you have received the package from <b>{{ delivery.sender_name }}</b>.</p>
+
+    <div class="card">
+        <h3>Package Details:</h3>
+        <p><b>Item:</b> {{ delivery.item_description }}</p>
+        <p><b>Receiver Phone:</b> {{ delivery.receiver_phone }}</p>
+        <p><b>Fee:</b> N$ {{ "%.2f"|format(delivery.delivery_fee) }}</p>
+    </div>
+
+    <div class="card">
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label style="display:block; margin-bottom:10px;">Sign below to confirm you have the package:</label>
+            <canvas id="signatureCanvas" style="border:1px solid #ddd;width:100%;height:150px;border-radius:8px;touch-action:none; background:#fff;"></canvas>
+            <button type="button" onclick="clearSignature()" style="margin-top:10px; background:#f1f1f1;">Clear Signature</button>
+            <input type="hidden" name="signature_data" id="signatureData">
+            
+            <button type="submit" style="width:100%; margin-top:20px; background:#16834b; color:white; font-size:16px;">✅ Confirm Pickup</button>
+
+            <label style="display:block; margin-bottom:10px; font-weight:bold;">Enter the Receiver Code to confirm you are with the Sender (e.g. KAX-1234):</label>
+            <input type="text" name="confirm_code" required placeholder="KAX-XXXX" style="width:100%; padding:10px; margin-bottom:15px; border-radius:5px; border:1px solid #ddd; text-transform:uppercase;">
+
+        </form>
+    </div>
+</div>
+
+
+
+
+<script>
+// Signature Pad Logic (Standard)
+var canvas = document.getElementById('signatureCanvas');
+var ctx = canvas.getContext('2d');
+var drawing = false;
+
+canvas.width = canvas.offsetWidth;
+canvas.height = 150;
+ctx.strokeStyle = '#111';
+ctx.lineWidth = 2;
+ctx.lineCap = 'round';
+ctx.lineJoin = 'round';
+
+canvas.addEventListener('mousedown', function(e) { drawing = true; ctx.beginPath(); ctx.moveTo(e.clientX - canvas.getBoundingClientRect().left, e.clientY - canvas.getBoundingClientRect().top); });
+canvas.addEventListener('mousemove', function(e) { if (drawing) { ctx.lineTo(e.clientX - canvas.getBoundingClientRect().left, e.clientY - canvas.getBoundingClientRect().top); ctx.stroke(); } });
+canvas.addEventListener('mouseup', function() { drawing = false; document.getElementById('signatureData').value = canvas.toDataURL(); });
+
+canvas.addEventListener('touchstart', function(e) { e.preventDefault(); drawing = true; var touch = e.touches[0]; ctx.beginPath(); ctx.moveTo(touch.clientX - canvas.getBoundingClientRect().left, touch.clientY - canvas.getBoundingClientRect().top); });
+canvas.addEventListener('touchmove', function(e) { e.preventDefault(); if (drawing) { var touch = e.touches[0]; ctx.lineTo(touch.clientX - canvas.getBoundingClientRect().left, touch.clientY - canvas.getBoundingClientRect().top); ctx.stroke(); } });
+canvas.addEventListener('touchend', function(e) { e.preventDefault(); drawing = false; document.getElementById('signatureData').value = canvas.toDataURL(); });
+
+function clearSignature() { ctx.clearRect(0, 0, canvas.width, canvas.height); document.getElementById('signatureData').value = ''; }
+</script>
+{% endblock %}

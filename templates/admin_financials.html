@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Financial Dashboard{% endblock %}
+
+{% block content %}
+    <h1>💰 Financial Dashboard</h1>
+    <p style="color: #667085;">Every delivery, every dollar, every commission.</p>
+
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 20px;">
+        <div class="card" style="border-left: 5px solid #16834b; background: #e8f7ef;">
+            <h3 style="margin:0; color:#16834b;">Total Revenue</h3>
+            <h1 style="font-size: 36px; margin: 10px 0;">N$ {{ "%.2f"|format(total_revenue) }}</h1>
+            <p style="color:#667085; margin:0;">All delivered fees</p>
+        </div>
+        <div class="card" style="border-left: 5px solid #0d1f46;">
+            <h3 style="margin:0; color:#0d1f46;">KAX Commission (40%)</h3>
+            <h1 style="font-size: 36px; margin: 10px 0;">N$ {{ "%.2f"|format(total_commission_earned) }}</h1>
+            <p style="color:#667085; margin:0;">Total earned</p>
+        </div>
+        <div class="card" style="border-left: 5px solid #17a2b8;">
+            <h3 style="margin:0; color:#17a2b8;">Driver Payout (60%)</h3>
+            <h1 style="font-size: 36px; margin: 10px 0;">N$ {{ "%.2f"|format(driver_payout) }}</h1>
+            <p style="color:#667085; margin:0;">Total earned by drivers</p>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+        <div class="card" style="border-left: 5px solid #dc3545; background: #fdeceb;">
+            <h3 style="margin:0; color:#dc3545;">⚠️ Commission Owed</h3>
+            <h1 style="font-size: 36px; margin: 10px 0;">N$ {{ "%.2f"|format(commission_owed) }}</h1>
+            <p style="color:#667085; margin:0;">Drivers still owe KAX</p>
+        </div>
+        <div class="card" style="border-left: 5px solid #16834b; background: #e8f7ef;">
+            <h3 style="margin:0; color:#16834b;">✅ Commission Collected</h3>
+            <h1 style="font-size: 36px; margin: 10px 0;">N$ {{ "%.2f"|format(commission_paid) }}</h1>
+            <p style="color:#667085; margin:0;">Already received from drivers</p>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Delivery Status Breakdown</h2>
+        <table>
+            <tr>
+                <th>Status</th>
+                <th>Count</th>
+            </tr>
+            {% for status, count in status_map.items() %}
+            <tr>
+                <td><b>{{ status }}</b></td>
+                <td>{{ count }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="2" style="text-align:center; color:#667085;">No deliveries yet.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>📥 Export Reports</h2>
+        <p style="color:#667085;">Download CSV files for accounting and payroll.</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
+            <a href="{{ url_for('export_deliveries_csv') }}" class="btn" style="text-decoration:none; background:#0d1f46; color:white;">📄 All Deliveries (CSV)</a>
+            <a href="{{ url_for('export_commissions_csv') }}" class="btn" style="text-decoration:none; background:#0d1f46; color:white;">💰 Commissions (CSV)</a>
+            <a href="{{ url_for('export_financials_csv') }}" class="btn" style="text-decoration:none; background:#0d1f46; color:white;">📊 Financials (CSV)</a>
+        </div>
+    </div>
+{% endblock %}

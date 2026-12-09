@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}System Chat Archive{% endblock %}
+
+{% block content %}
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+            <h1>🗂️ System Chat Archive</h1>
+            <p style="color: #667085;">A complete, permanent record of all conversations across the platform.</p>
+        </div>
+    </div>
+
+    <div class="card" style="overflow-x:auto;">
+        <table>
+            <tr>
+                <th>Date & Time</th>
+                <th>Delivery Item</th>
+                <th>Sender</th>
+                <th>Driver</th>
+                <th>Sent By</th>
+                <th>Message</th>
+            </tr>
+            {% for c in chats %}
+            <tr>
+                <td style="white-space: nowrap;">{{ c.local_time }}</td>
+                <td><b>{{ c.item_description }}</b></td>
+                <td>{{ c.sender_name }}</td>
+                <td>{{ c.driver_name or '—' }}</td>
+                <td>
+                    <!-- Color code the sender type -->
+                    {% if c.sender_type == 'System' %}
+                        <span style="color:#a66300; font-weight:bold;">⚙️ System</span>
+                    {% elif c.sender_type == 'Driver' %}
+                        <span style="color:#0d1f46; font-weight:bold;">🚗 Driver</span>
+                    {% elif c.sender_type == 'Sender' %}
+                        <span style="color:#16834b; font-weight:bold;">📦 Sender</span>
+                    {% elif c.sender_type == 'Receiver' %}
+                        <span style="color:#17a2b8; font-weight:bold;">🏠 Receiver</span>
+                    {% else %}
+                        {{ c.sender_type }}
+                    {% endif %}
+                </td>
+
+                <td>
+                    {% if c.message %}
+                        {{ c.message }}
+                    {% elif c.audio_path %}
+                        <!-- ✅ Playable Audio Player for Voice Notes -->
+                        <audio controls src="{{ url_for('static', filename=c.audio_path) }}" style="height: 35px; max-width: 200px;"></audio>
+                    {% endif %}
+                </td>
+
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" style="text-align: center; color: #667085; padding: 20px;">
+                    No chat messages have been recorded yet.
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+{% endblock %}

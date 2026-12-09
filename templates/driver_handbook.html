@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width: 700px; margin: 0 auto;">
+    <div style="margin-bottom:20px;">
+        <a href="{{ url_for('driver_dashboard') }}" style="color:#667085; text-decoration:none; font-weight:bold;">← Back to Dashboard</a>
+    </div>
+    
+    <div class="card" style="border-top: 5px solid #0d1f46;">
+        <h1>📖 KAX Driver Handbook</h1>
+        <p style="color:#667085;">Please read these procedures carefully to ensure a safe and profitable experience.</p>
+        
+        <hr style="border:0; border-top:1px solid #eee; margin:20px 0;">
+        
+        <h3>1. The "D" Box Verification</h3>
+        <p>Never pick up a package from a sender who is not holding the physical "D" box. You must ask the sender for their 4-digit Receiver Code before you sign for pickup. If the code does not match, do not take the package.</p>
+        
+        <h3>2. Commission Structure (60/40)</h3>
+        <p>You keep <b>60%</b> of every delivery fee. KAX takes 40%. At the end of the week, you must pay your 40% commission to the Admin via the Commissions page.</p>
+        
+        <h3>3. Handling Delays (Hold & Skip)</h3>
+        <p>If you cannot find the sender, use the <b>Skip</b> button so another driver can take it. If you need to drop off another package first, use the <b>Hold</b> button and tell the chat why you are pausing.</p>
+        
+        <h3>4. Professionalism</h3>
+        <p>Always be polite in the chat room. If a sender is aggressive or tries to send illegal items, use the <b>Report Sender</b> button immediately.</p>
+    </div>
+</div>
+{% endblock %}

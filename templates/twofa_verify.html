@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Verify 2FA{% endblock %}
+
+{% block content %}
+<div style="max-width: 400px; margin: 0 auto; text-align: center;">
+    <h1>🔐 Two-Factor Verification</h1>
+    <p style="color: #667085;">Enter the 6-digit code from your authenticator app.</p>
+
+    <div class="card">
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="text" name="code" placeholder="000000" required style="text-align: center; font-size: 24px; letter-spacing: 5px; padding: 10px; width: 100%;">
+            <button type="submit" style="width: 100%; margin-top: 15px; background: #0d1f46; color: white;">Verify</button>
+        </form>
+        <p style="margin-top: 20px; font-size: 13px; color: #667085;">
+            Lost your phone? <a href="{{ url_for('logout') }}" style="color: #dc3545; font-weight: bold;">Log out</a> and contact an Admin.
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}System Settings{% endblock %}
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <h1>⚙️ System Settings</h1>
+    <p style="color: #667085;">Update the global support contacts. These will show up whenever a user is blocked or needs help.</p>
+    <div class="card">
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label>Support Phone Number</label>
+            <input type="text" name="support_phone" value="{{ current_phone }}" placeholder="e.g. +264 81 123 4567" required>
+            
+            <label>Support Email Address</label>
+            <input type="email" name="support_email" value="{{ current_email }}" placeholder="e.g. support@kaxds.com" required>
+            
+            <button type="submit" style="width:100%; background:#16834b; color:white; margin-top:15px;">Save Settings</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+<!doctype html>
+<html>
+<head>
+    <title>KAX D-S - {% block title %}{% endblock %}</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f6f9; padding: 20px; margin: 0; color: #333; }
+        
+        /* Navigation Bar */
+        .nav { background: #0d1f46; padding: 15px 20px; border-radius: 8px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; color: white; margin-bottom: 25px; gap: 15px; }
+        .nav-links { display: flex; flex-wrap: wrap; gap: 15px; align-items: center; }
+        .nav-links a { color: #ffe500; text-decoration: none; font-weight: bold; font-size: 14px; }
+        .nav-links a:hover { text-decoration: underline; }
+        
+        /* Main Content Container */
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        /* Cards and Forms */
+        .card { background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
+        input, select { width: 100%; padding: 10px; margin: 5px 0 15px 0; border: 1px solid #ddd; border-radius: 5px; box-sizing: border-box; font-size: 14px; }
+        button, .btn { padding: 10px 20px; background: #ffe500; border: none; border-radius: 5px; font-weight: bold; cursor: pointer; font-size: 14px; display: inline-block; }
+        button:hover, .btn:hover { opacity: 0.9; }
+        
+        /* Tables */
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; }
+        th, td { text-align: left; padding: 12px; border-bottom: 1px solid #eee; }
+        th { background: #f8f9fa; color: #0d1f46; font-weight: bold; }
+        
+        /* Flash Messages */
+        .flash { padding: 12px; margin-bottom: 15px; border-radius: 5px; background: #e8f7ef; color: #16834b; font-weight: bold; }
+        .flash.danger { background: #fdeceb; color: #dc3545; }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    {% if session.get('user_id') and not session.get('receiver_delivery_id') %}
+    <div class="nav">
+        <h2 style="margin:0; font-size: 20px;">KAX D-S</h2>
+        
+        <div class="nav-links">
+            <!-- ✅ ADMINS SEE EVERYTHING -->
+            {% if session.get('role') == 'admin' %}
+                <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('admin_pricing') }}">Pricing</a>
+                <a href="{{ url_for('admin_drivers') }}">Drivers</a>
+                <a href="{{ url_for('admin_senders') }}">Senders</a>
+                <a href="{{ url_for('admin_commissions') }}">Commissions</a>
+                <a href="{{ url_for('admin_reports') }}">Reports</a>
+                <a href="{{ url_for('admin_financials') }}">Financials</a>
+                <a href="{{ url_for('admin_deliveries') }}">Deliveries</a>
+                <a href="{{ url_for('admin_settings') }}">Settings</a>
+                <a href="{{ url_for('admin_stations') }}">Stations</a>
+                <a href="{{ url_for('admin_audit_log') }}">Audit Log</a>
+                <a href="{{ url_for('admin_chat_archive') }}">Chat Archive</a>
+                <a href="{{ url_for('admin_users') }}">Staff</a>
+                
+            <!-- ✅ STAFF & MANAGERS SEE ONLY WHAT THEY HAVE PERMISSION FOR -->
+            {% elif session.get('role') in ['staff', 'manager'] %}
+                <a href="{{ url_for('staff_dashboard') }}">Dashboard</a>
+                {% if can_view_admin_drivers %}
+                    <a href="{{ url_for('admin_drivers') }}">Drivers</a>
+                {% endif %}
+                {% if can_view_admin_senders %}
+                    <a href="{{ url_for('admin_senders') }}">Senders</a>
+                {% endif %}
+                <!-- {% if can_view_admin_commissions %}
+                    <a href="{{ url_for('admin_commissions') }}">Commissions</a>
+                {% endif %} -->
+                {% if can_view_admin_reports %}
+                    <a href="{{ url_for('admin_reports') }}">Reports</a>
+                {% endif %}
+                <!-- {% if can_view_admin_financials %}
+                    <a href="{{ url_for('admin_financials') }}">Financials</a>
+                {% endif %} -->
+                {% if can_view_admin_deliveries %}
+                    <a href="{{ url_for('admin_deliveries') }}">Deliveries</a>
+                {% endif %}
+                {% if can_view_admin_settings %}
+                    <a href="{{ url_for('admin_settings') }}">Settings</a>
+                {% endif %}
+                {% if can_view_admin_stations %}
+                    <a href="{{ url_for('admin_stations') }}">Stations</a>
+                {% endif %}
+                <!-- {% if can_view_admin_users %}
+                    <a href="{{ url_for('admin_users') }}">Staff</a>
+                {% endif %} -->
+
+            {% elif session.get('role') == 'driver' %}
+                <a href="{{ url_for('driver_dashboard') }}">My Dashboard</a>
+            {% elif session.get('role') == 'sender' %}
+                <a href="{{ url_for('sender_dashboard') }}">My Deliveries</a>
+                <a href="{{ url_for('sender_request') }}">Request Delivery</a>
+            {% endif %}
+            
+            <a href="{{ url_for('change_password') }}" style="color:white; margin-left: 15px;">My Profile</a>
+
+            <!-- ✅ Show User Name and Role -->
+            <span style="color: #fff; font-size: 13px; margin-left: 15px;">
+                {{ session.get('role')|capitalize }} ({{ session.get('full_name') }})
+            </span>
+            <a href="{{ url_for('logout') }}" style="color:#ff6b6b; margin-left: 10px;">Logout</a>
+
+
+        </div>
+    </div>
+    {% endif %}
+
+
+    <!-- Main Content -->
+    <div class="container">
+        
+        <!-- Flash Messages -->
+        {% with msgs = get_flashed_messages(with_categories=true) %}
+            {% for cat, msg in msgs %}
+                <div class="flash {{ cat }}">{{ msg }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- Page Content -->
+        {% block content %}{% endblock %}
+        
+    </div>
+</body>
+</html>

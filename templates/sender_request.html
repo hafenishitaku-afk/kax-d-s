@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Request Delivery{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <h1>📦 Request a Delivery</h1>
+    <p style="color: #667085;">Fill in the details below to find a driver.</p>
+
+    <div class="card">
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <label>Receiver's Phone Number</label>
+            <input type="text" name="receiver_phone" required placeholder="e.g. 0811234567">
+            
+            <label>What is in the package? (Be honest)</label>
+            <input type="text" name="item_description" required placeholder="e.g. Documents, Small box of clothes">
+            
+            <label>Package Weight Range</label>
+            <select name="weight_range" required>
+                <option value="">Select weight...</option>
+                {% for p in prices %}
+                <option value="{{ p.weight_range }}">{{ p.weight_range }} - N$ {{ "%.2f"|format(p.price) }}</option>
+                {% endfor %}
+            </select>
+            
+            <label>Delivery Type</label>
+            <select name="delivery_type" required>
+                <option value="Within Town">Within Town (Standard)</option>
+                <option value="Between Towns">Between Towns (2.5x Price)</option>
+                <option value="Express Delivery">Express Delivery (1.5x Price)</option>
+            </select>
+
+
+            <label>Pickup Address</label>
+            <input type="text" name="pickup_address" required placeholder="e.g. Paulus // Gowaseb Street, Okahandja Park">
+
+            <label>Drop-off Address</label>
+            <input type="text" name="dropoff_address" required placeholder="e.g. Ondjima Street, Stop 'n Shop">
+            <button type="submit" style="width: 100%; margin-top: 10px; font-size: 16px;">🔍 Find a Driver</button>
+            
+        </form>
+    </div>
+</div>
+{% endblock %}

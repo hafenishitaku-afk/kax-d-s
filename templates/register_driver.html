@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Driver Registration{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 0 auto; text-align: center;">
+    <h1>Join KAX D-S as a Driver</h1>
+    <p style="color: #667085;">Earn money on your own schedule. Register below.</p>
+
+    <div class="card" style="text-align: left;">
+        <!-- ✅ enctype added here -->
+        <form method="post" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <label>Full Name</label>
+            <input type="text" name="full_name" required placeholder="e.g. John Doe">
+            
+            <label>Cellphone Number (This will be your username)</label>
+            <input type="text" name="phone" required placeholder="e.g. 0811234567">
+            
+            <label>Password</label>
+            <input type="password" name="password" required placeholder="Create a strong password">
+            
+            <label>Security Word (For password recovery)</label>
+            <input type="text" name="security_word" required placeholder="e.g. My first car">
+         
+            <!-- ✅ File Inputs with correct names -->
+            <label>Profile Photo (Selfie)</label>
+            <input type="file" name="profile_photo" accept="image/*" required>
+
+            <label>ID / Passport Photo (Front)</label>
+            <input type="file" name="id_photo" accept="image/*" required>
+
+            <label>Driver's License Photo</label>
+            <input type="file" name="license_photo" accept="image/*" required>
+            
+            <button type="submit" style="width: 100%; margin-top: 15px;">Register as Driver</button>
+        </form>
+
+        <p style="text-align: center; margin-top: 20px; font-size: 13px; color: #667085;">
+            Already have an account? <a href="{{ url_for('login') }}" style="color: #0d1f46; font-weight: bold;">Log in here</a>
+        </p>
+        <a href="{{ url_for('login') }}" style="display:inline-block; margin-top:20px; color:#667085; text-decoration:none;">← Back to Main Login</a>
+    </div>
+</div>
+{% endblock %}
