@@ -1248,21 +1248,18 @@ def admin_dashboard():
                             top_drivers=top_drivers, top_senders=top_senders)
 
 
-
 @app.route("/register/driver", methods=["GET", "POST"])
 def register_driver():
     if request.method == "POST":
         full_name = request.form.get("full_name", "").strip()
         phone = request.form.get("phone", "").strip()
         password = request.form.get("password", "")
-        security_word = request.form.get("security_word", "").strip() # ✅ Captured
+        security_word = request.form.get("security_word", "").strip()
         
-        # Get files
         profile_photo = request.files.get("profile_photo")
         id_photo = request.files.get("id_photo")
         license_photo = request.files.get("license_photo")
         
-        # ✅ Added security_word to validation
         if not full_name or not phone or not password or not security_word:
             flash("Name, phone, password, and security word are required.", "danger")
             return redirect(url_for("register_driver"))
@@ -1280,25 +1277,35 @@ def register_driver():
             conn.close()
             return redirect(url_for("register_driver"))
             
-        # ✅ Save the uploaded files
+        # ✅ CLOUDINARY UPLOAD LOGIC
         import os
-        from werkzeug.utils import secure_filename
-        from pathlib import Path
-        BASE = Path(__file__).resolve().parent
-        UPLOAD_FOLDER = os.path.join(BASE, 'static', 'uploads')
-        os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+        import cloudinary
+        import cloudinary.uploader
+        
+        cloudinary.config(
+            cloud_name=os.environ.get("CLOUDINARY_CLOUD_NAME"),
+            api_key=os.environ.get("CLOUDINARY_API_KEY"),
+            api_secret=os.environ.get("CLOUDINARY_API_SECRET"),
+            secure=True
+        )
+        
+        def upload_to_cloudinary(file, prefix):
+            try:
+                result = cloudinary.uploader.upload(file, folder="kax_drivers", public_id=f"{prefix}_{phone}")
+                return result["secure_url"]
+            except Exception as e:
+                print(f"Cloudinary Error: {e}")
+                return None
 
-        def save_file(file, prefix):
-            filename = f"{prefix}_{phone}_{secure_filename(file.filename)}"
-            filepath = os.path.join(UPLOAD_FOLDER, filename)
-            file.save(filepath)
-            return f"uploads/{filename}"
+        profile_path = upload_to_cloudinary(profile_photo, "profile")
+        id_path = upload_to_cloudinary(id_photo, "id")
+        license_path = upload_to_cloudinary(license_photo, "license")
 
-        profile_path = save_file(profile_photo, "profile")
-        id_path = save_file(id_photo, "id")
-        license_path = save_file(license_photo, "license")
+        if not profile_path or not id_path or not license_path:
+            flash("Failed to upload images. Please try again.", "danger")
+            conn.close()
+            return redirect(url_for("register_driver"))
 
-        # ✅ Create the driver (Status is Pending) AND Save the Security Word
         execute_query(c, """
             INSERT INTO users (
                 full_name, phone, username, password_hash, role, status,
@@ -1309,11 +1316,12 @@ def register_driver():
         conn.commit()
         conn.close()
         
-
+        # ✅ Redirect to the new success page
         flash("Registration successful! Please review the next steps.", "success")
-        return redirect(url_for("driver_registration_success", phone=phone)) # ✅ Redirect to new page        
+        return redirect(url_for("driver_registration_success", phone=phone))
         
-    return render_template("register_driver.html", title="Register Driver")
+    return render_template("register_driver.html")
+
 
 def log_action(c, action, details=""):
     """Helper to record an action in the audit log."""
@@ -1441,34 +1449,36 @@ def driver_fix_application(user_id):
         new_name = request.form.get("full_name", "").strip()
         execute_query(c, "UPDATE users SET full_name = ? WHERE id = ?", (new_name, user_id))
     else:
-        # Handle File Upload
         file = request.files.get(req)
         if file and file.filename:
             import os
-            from werkzeug.utils import secure_filename
-            BASE = Path(__file__).resolve().parent
-            UPLOAD_FOLDER = os.path.join(BASE, 'static', 'uploads')
-            os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+            import cloudinary
+            import cloudinary.uploader
             
-            filename = f"{req}_{user['phone']}_{secure_filename(file.filename)}"
-            filepath = os.path.join(UPLOAD_FOLDER, filename)
-            file.save(filepath)
+            cloudinary.config(
+                cloud_name=os.environ.get("CLOUDINARY_CLOUD_NAME"),
+                api_key=os.environ.get("CLOUDINARY_API_KEY"),
+                api_secret=os.environ.get("CLOUDINARY_API_SECRET"),
+                secure=True
+            )
             
-            db_path = f"uploads/{filename}"
-            
-            # ✅ FIX: Map the form field to the actual database column name
-            if req == 'license_photo':
-                column_name = 'license_path'
-            elif req == 'id_photo':
-                column_name = 'id_photo_path'
-            elif req == 'profile_photo':
-                column_name = 'profile_photo_path'
-            else:
-                column_name = req # Fallback
+            try:
+                result = cloudinary.uploader.upload(file, folder="kax_drivers", public_id=f"fixed_{req}_{user['phone']}")
+                db_path = result["secure_url"]
+                
+                if req == 'license_photo':
+                    column_name = 'license_path'
+                elif req == 'id_photo':
+                    column_name = 'id_photo_path'
+                elif req == 'profile_photo':
+                    column_name = 'profile_photo_path'
+                else:
+                    column_name = req
 
-            execute_query(c, f"UPDATE users SET {column_name} = ? WHERE id = ?", (db_path, user_id))
+                execute_query(c, f"UPDATE users SET {column_name} = ? WHERE id = ?", (db_path, user_id))
+            except Exception as e:
+                print(f"Cloudinary Error: {e}")
 
-    # Reset them to Pending for Admin to review again
     execute_query(c, "UPDATE users SET status = 'Pending', rejection_reason = NULL, requires_reupload = NULL WHERE id = ?", (user_id,))
     conn.commit()
     conn.close()
@@ -1663,10 +1673,11 @@ def staff_dashboard():
                            pending_deliveries=pending_deliveries,
                            active_deliveries=active_deliveries)
 
+
 @app.route("/admin/users/create", methods=["GET", "POST"])
 @login_required
 def admin_create_user():
-    if session.get("role") not in ["admin", "staff", "manager"]:
+    if session.get("role") != "admin":
         return redirect(url_for("dashboard"))
 
     conn = db()
@@ -1674,7 +1685,7 @@ def admin_create_user():
 
     if request.method == "POST":
         full_name = request.form.get("full_name", "").strip()
-        username = request.form.get("username", "").strip() # ✅ NEW: Custom Username
+        username = request.form.get("username", "").strip()
         phone = request.form.get("phone", "").strip()
         password = request.form.get("password", "")
         role = request.form.get("role", "staff")
@@ -1686,27 +1697,32 @@ def admin_create_user():
             flash("All text fields are required.", "danger")
             return redirect(url_for("admin_create_user"))
 
-        # Check if username or phone already exists
         existing = execute_query(c, "SELECT id FROM users WHERE phone = ? OR username = ?", (phone, username)).fetchone()
         if existing:
             flash("A user with this phone number or username already exists.", "danger")
             conn.close()
             return redirect(url_for("admin_create_user"))
 
-        # Handle Photo Upload
+        # ✅ CLOUDINARY UPLOAD LOGIC
         profile_path = None
         file = request.files.get("profile_photo")
         if file and file.filename:
             import os
-            from werkzeug.utils import secure_filename
-            BASE = Path(__file__).resolve().parent
-            UPLOAD_FOLDER = os.path.join(BASE, 'static', 'uploads')
-            os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-            filename = f"staff_{phone}_{secure_filename(file.filename)}"
-            file.save(os.path.join(UPLOAD_FOLDER, filename))
-            profile_path = f"uploads/{filename}"
+            import cloudinary
+            import cloudinary.uploader
+            
+            cloudinary.config(
+                cloud_name=os.environ.get("CLOUDINARY_CLOUD_NAME"),
+                api_key=os.environ.get("CLOUDINARY_API_KEY"),
+                api_secret=os.environ.get("CLOUDINARY_API_SECRET"),
+                secure=True
+            )
+            try:
+                result = cloudinary.uploader.upload(file, folder="kax_staff", public_id=f"staff_{phone}")
+                profile_path = result["secure_url"]
+            except Exception as e:
+                print(f"Cloudinary Error: {e}")
 
-        # ✅ Map the variables correctly to the database columns
         execute_query(c, """
             INSERT INTO users (full_name, username, phone, password_hash, role, status, id_number, gender, station_id, profile_photo_path)
             VALUES (?, ?, ?, ?, ?, 'Approved', ?, ?, ?, ?)
@@ -1717,12 +1733,10 @@ def admin_create_user():
         flash(f"{role.capitalize()} account created successfully.", "success")
         return redirect(url_for("admin_users"))
 
-    # Fetch stations for the dropdown
     stations = execute_query(c, "SELECT * FROM stations ORDER BY name ASC").fetchall()
     conn.close()
 
     return render_template("admin_create_user.html", title="Create Staff Account", stations=stations)
-
 
 # =============================================
 # ADMIN STATION MANAGEMENT

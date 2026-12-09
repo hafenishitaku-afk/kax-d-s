@@ -6,3 +6,4 @@ gunicorn
 Flask-WTF
 pyotp
 qrcode[pil]
+cloudinary
