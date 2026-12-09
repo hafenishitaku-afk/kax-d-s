@@ -254,6 +254,18 @@ def admin_edit_user(user_id):
     else:
         return redirect(url_for("admin_edit_staff", user_id=user_id))
 
+@app.route("/api/check-new-deliveries")
+@login_required
+def check_new_deliveries():
+    if session.get("role") != "driver":
+        return jsonify({"count": 0})
+    conn = db()
+    c = conn.cursor()
+    count = get_count(c, "SELECT COUNT(*) FROM deliveries WHERE status = 'Pending'")
+    conn.close()
+    return jsonify({"count": count})
+
+
 # 2. Edit Staff / Manager
 @app.route("/admin/users/<int:user_id>/edit/staff", methods=["GET", "POST"])
 @login_required
@@ -687,20 +699,36 @@ def sender_request():
                     code = "KAX-" + ''.join(random.choices(string.digits, k=4))
                     existing = execute_query(c, "SELECT id FROM deliveries WHERE receiver_code = ?", (code,)).fetchone()
 
-                execute_query(c, """
-                    INSERT INTO deliveries (
-                        sender_id, receiver_phone, item_description, weight_range,
-                        delivery_fee, receiver_code, pickup_address, dropoff_address, delivery_type
-                    )
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """, (
-                    session["user_id"], receiver_phone, item_description, weight_range,
-                    delivery_fee, code, pickup_address, dropoff_address, delivery_type
-                ))
-                
+                # ✅ Get the new ID for both SQLite and Postgres
+                if os.environ.get("DATABASE_URL"):
+                    # Postgres
+                    execute_query(c, """
+                        INSERT INTO deliveries (
+                            sender_id, receiver_phone, item_description, weight_range,
+                            delivery_fee, receiver_code, pickup_address, dropoff_address, delivery_type
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id
+                    """, (
+                        session["user_id"], receiver_phone, item_description, weight_range,
+                        delivery_fee, code, pickup_address, dropoff_address, delivery_type
+                    ))
+                    new_id = c.fetchone()["id"]
+                else:
+                    # SQLite
+                    execute_query(c, """
+                        INSERT INTO deliveries (
+                            sender_id, receiver_phone, item_description, weight_range,
+                            delivery_fee, receiver_code, pickup_address, dropoff_address, delivery_type
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """, (
+                        session["user_id"], receiver_phone, item_description, weight_range,
+                        delivery_fee, code, pickup_address, dropoff_address, delivery_type
+                    ))
+                    new_id = c.lastrowid
+
                 conn.commit()
-                flash(f"Delivery requested! Give this code to the receiver: {code}", "success")
-                return redirect(url_for("sender_dashboard"))
+                # ✅ Redirect to the new success page
+                return redirect(url_for("sender_success", delivery_id=new_id))
+
 
 
 
@@ -709,6 +737,23 @@ def sender_request():
     conn.close()
 
     return render_template("sender_request.html", title="Request Delivery", prices=prices)
+
+@app.route("/sender/success/<int:delivery_id>")
+@login_required
+def sender_success(delivery_id):
+    if session.get("role") != "sender":
+        return redirect(url_for("dashboard"))
+        
+    conn = db()
+    c = conn.cursor()
+    delivery = execute_query(c, "SELECT * FROM deliveries WHERE id = ? AND sender_id = ?", (delivery_id, session["user_id"])).fetchone()
+    conn.close()
+
+    if not delivery:
+        flash("Delivery not found.", "danger")
+        return redirect(url_for("sender_dashboard"))
+
+    return render_template("sender_success.html", title="Request Successful", delivery=delivery)
 
 
 import csv

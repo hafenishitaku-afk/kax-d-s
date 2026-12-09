@@ -41,8 +41,12 @@
             <label>Profile Photo / Badge Picture</label>
             <input type="file" name="profile_photo" accept="image/*">
 
-            <label>Temporary Password</label>
-            <input type="text" name="password" required placeholder="e.g. KaxTemp2024!">
+            
+            <div style="position: relative;">
+                <label>Temporary Password</label>
+                <input type="text" name="password" required placeholder="e.g. KaxTemp2024!">
+                <span onclick="togglePassword('loginPassword')" style="position: absolute; right: 10px; top: 20px; cursor: pointer; font-size: 18px;">👁️</span>
+            </div>            
             
             <label>Role</label>
             <select name="role" required>

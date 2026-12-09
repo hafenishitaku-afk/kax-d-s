@@ -66,7 +66,12 @@
                                 <p style="font-size:12px; color:#667085;">For: {{ u.full_name }}</p>
                                 <form method="post" action="{{ url_for('admin_reset_password', user_id=u.id) }}">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                    <input type="text" name="new_password" required placeholder="Enter new password" style="width:100%; padding:10px; margin-bottom:15px;">
+                                    <div style="position: relative;">
+                                    
+                                        <input type="text" name="new_password" required placeholder="Enter new password" style="width:100%; padding:10px; margin-bottom:15px;">
+                                        <span onclick="togglePassword('loginPassword')" style="position: absolute; right: 10px; top: 20px; cursor: pointer; font-size: 18px;">👁️</span>
+                                    </div>
+
                                     <div style="display:flex; gap:10px;">
                                         <button type="submit" style="background:#16834b; color:white; padding:10px; border:none; border-radius:5px; cursor:pointer; width:100%;">Save</button>
                                         <button type="button" onclick="document.getElementById('resetForm-{{ u.id }}').style.display='none'" style="background:#f1f1f1; padding:10px; border:none; border-radius:5px; cursor:pointer; width:100%;">Cancel</button>

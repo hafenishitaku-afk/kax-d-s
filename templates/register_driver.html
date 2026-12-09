@@ -18,8 +18,11 @@
             <input type="text" name="phone" required placeholder="e.g. 0811234567">
             
             <label>Password</label>
-            <input type="password" name="password" required placeholder="Create a strong password">
-            
+
+            <div style="position: relative;">
+                <input type="password" name="password" required placeholder="Create a strong password">
+                <span onclick="togglePassword('loginPassword')" style="position: absolute; right: 10px; top: 20px; cursor: pointer; font-size: 18px;">👁️</span>
+            </div>            
             <label>Security Word (For password recovery)</label>
             <input type="text" name="security_word" required placeholder="e.g. My first car">
          

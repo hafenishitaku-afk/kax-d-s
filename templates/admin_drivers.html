@@ -22,13 +22,13 @@
                 <td>
                     <div style="display: flex; gap: 5px;">
                         {% if d.profile_photo_path %}
-                        <a href="{{ url_for('static', filename=d.profile_photo_path) }}" target="_blank" class="btn small" style="background:#17a2b8; color:white; text-decoration:none; padding:5px; border-radius:3px; font-size:11px;">👤 Selfie</a>
+                        <a href="{{ d.profile_photo_path }}" target="_blank" class="btn small" style="background:#17a2b8; color:white; text-decoration:none; padding:5px; border-radius:3px; font-size:11px;">👤 Selfie</a>
                         {% endif %}
                         {% if d.id_photo_path %}
-                        <a href="{{ url_for('static', filename=d.id_photo_path) }}" target="_blank" class="btn small" style="background:#17a2b8; color:white; text-decoration:none; padding:5px; border-radius:3px; font-size:11px;">🪪 ID</a>
+                        <a href="{{ d.id_photo_path }}" target="_blank" class="btn small" style="background:#17a2b8; color:white; text-decoration:none; padding:5px; border-radius:3px; font-size:11px;">🪪 ID</a>
                         {% endif %}
                         {% if d.license_path %}
-                        <a href="{{ url_for('static', filename=d.license_path) }}" target="_blank" class="btn small" style="background:#17a2b8; color:white; text-decoration:none; padding:5px; border-radius:3px; font-size:11px;">🚗 License</a>
+                        <a href="{{ d.license_path }}" target="_blank" class="btn small" style="background:#17a2b8; color:white; text-decoration:none; padding:5px; border-radius:3px; font-size:11px;">🚗 License</a>
                         {% endif %}
                     </div>
                 </td>
@@ -98,7 +98,11 @@
                             <h3>Reset Driver Password</h3>
                             <form method="post" action="{{ url_for('admin_reset_password', user_id=d.id) }}">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                <input type="text" name="new_password" required placeholder="Enter new password" style="width:100%; padding:10px; margin-bottom:15px;">
+                                <div style="position: relative;">
+                                    <input type="text" name="new_password" required placeholder="Enter new password" style="width:100%; padding:10px; margin-bottom:15px;">
+                                    <span onclick="togglePassword('loginPassword')" style="position: absolute; right: 10px; top: 20px; cursor: pointer; font-size: 18px;">👁️</span>
+                                </div>
+
                                 <div style="display:flex; gap:10px;">
                                     <button type="submit" style="background:#16834b; color:white; padding:10px; border:none; border-radius:5px; cursor:pointer; width:100%;">Save</button>
                                     <button type="button" onclick="document.getElementById('resetForm-{{ d.id }}').style.display='none'" style="background:#f1f1f1; padding:10px; border:none; border-radius:5px; cursor:pointer; width:100%;">Cancel</button>

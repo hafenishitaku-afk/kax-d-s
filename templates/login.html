@@ -57,7 +57,13 @@
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             
             <input type="text" name="username" placeholder="Username" required>
-            <input type="password" name="password" placeholder="Password" required>
+
+            <div style="position: relative;">
+                <input type="password" name="password" id="loginPassword" placeholder="Password" required style="padding-right: 40px;">
+                <span onclick="togglePassword('loginPassword')" style="position: absolute; right: 10px; top: 20px; cursor: pointer; font-size: 18px;">👁️</span>
+            </div>
+
+
             <button type="submit">Sign In</button>
 
             <!-- ✅ RESET PASSWORD LINK ADDED HERE -->

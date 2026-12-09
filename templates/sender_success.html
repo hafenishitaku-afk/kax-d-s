@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Delivery Requested{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 0 auto;">
+    <div style="text-align: center; margin-bottom: 30px;">
+        <h1 style="color: #16834b; font-size: 50px; margin: 0;">✅</h1>
+        <h2>Your request is live!</h2>
+        <p style="color: #667085;">Drivers in your area have been notified.</p>
+    </div>
+
+    <div class="card" style="border-top: 5px solid #0d1f46;">
+        <h3>What happens next?</h3>
+        
+        <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+            <div style="font-size: 24px;">🚗</div>
+            <div>
+                <b>1. A Driver Accepts</b>
+                <p style="color: #667085; font-size: 14px; margin: 5px 0;">They will arrive in the time they selected. You can track them in the Chatroom.</p>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+            <div style="font-size: 24px;">📦</div>
+            <div>
+                <b>2. The "D" Box</b>
+                <p style="color: #667085; font-size: 14px; margin: 5px 0;">Stand by the road holding your printed "D" Box. The driver will ask for your 4-digit Receiver Code to verify.</p>
+                <a href="{{ url_for('print_dbox') }}" style="color: #0d1f46; font-weight: bold; font-size: 13px;">🖨️ Print D-Box</a>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 15px;">
+            <div style="font-size: 24px;">🔒</div>
+            <div>
+                <b>3. Send the Code</b>
+                <p style="color: #667085; font-size: 14px; margin: 5px 0;">Send the Receiver Code to your receiver. They will use it to log in, track the package, and sign for it.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" style="background: #fff8e1;">
+        <h3 style="color: #a66300; margin-top:0;">Safety & Rules</h3>
+        <ul style="font-size: 14px; color: #333; line-height: 1.6; padding-left: 20px;">
+            <li><b>Registered Drivers Only:</b> Every driver has uploaded their ID and License, and passed a face-to-face check. If they fail to deliver, we will ban them.</li>
+            <li><b>Legal Items Only:</b> Never send illegal goods. Drivers are instructed to report and skip packages that seem suspicious.</li>
+            <li><b>Money:</b> You can send money, but please put it in a sealed envelope.</li>
+            <li><b>Reporting:</b> If a driver behaves badly, use the Report button in the Chat. We will ban their account.</li>
+        </ul>
+    </div>
+
+    <div style="text-align: center;">
+        <a href="{{ url_for('sender_dashboard') }}" class="btn" style="background: #0d1f46; color: white; text-decoration: none; padding: 12px 30px;">Go to My Deliveries</a>
+    </div>
+</div>
+{% endblock %}
