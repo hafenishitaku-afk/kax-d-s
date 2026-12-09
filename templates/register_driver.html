@@ -45,4 +45,19 @@
         <a href="{{ url_for('login') }}" style="display:inline-block; margin-top:20px; color:#667085; text-decoration:none;">← Back to Main Login</a>
     </div>
 </div>
+
+<script>
+    function togglePassword(inputId, iconId) {
+        var input = document.getElementById(inputId);
+        var icon = document.getElementById(iconId);
+        if (input.type === "password") {
+            input.type = "text";
+            icon.innerHTML = "🙈"; // Hide icon
+        } else {
+            input.type = "password";
+            icon.innerHTML = "👁️"; // Show icon
+        }
+    }
+</script>
+
 {% endblock %}

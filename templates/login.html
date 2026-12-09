@@ -90,5 +90,22 @@
             <a href="{{ url_for('receiver_login') }}" style="display:inline-block; padding: 10px 20px; background: #17a2b8; color: white; text-decoration: none; border-radius: 5px; font-weight: bold;">📦 Track My Package</a>
         </div>
     </div>
+
+
+<script>
+    function togglePassword(inputId, iconId) {
+        var input = document.getElementById(inputId);
+        var icon = document.getElementById(iconId);
+        if (input.type === "password") {
+            input.type = "text";
+            icon.innerHTML = "🙈"; // Hide icon
+        } else {
+            input.type = "password";
+            icon.innerHTML = "👁️"; // Show icon
+        }
+    }
+</script>
+
+
 </body>
 </html>
