@@ -2024,6 +2024,7 @@ def driver_pickup(delivery_id):
     if request.method == "POST":
         signature_data = request.form.get("signature_data", "").strip()
         confirm_code = request.form.get("confirm_code", "").strip().upper()
+        cash_amount = request.form.get("cash_amount", "0") # ✅ Capture cash amount
 
         # ✅ Check if the typed code matches the database code
         if confirm_code != delivery["receiver_code"]:
@@ -2032,11 +2033,12 @@ def driver_pickup(delivery_id):
             flash("You must sign to confirm pickup.", "danger")
 
         else:
+            # ✅ Save the cash amount to the database
             execute_query(c, """
                 UPDATE deliveries 
-                SET status = 'PickedUp', picked_up_at = CURRENT_TIMESTAMP, sender_signature = ?
+                SET status = 'PickedUp', picked_up_at = CURRENT_TIMESTAMP, sender_signature = ?, cash_amount = ?
                 WHERE id = ?
-            """, (signature_data, delivery_id))
+            """, (signature_data, cash_amount, delivery_id))
             
             # ✅ Automated chat message for Pickup
             execute_query(c, """
@@ -2047,7 +2049,6 @@ def driver_pickup(delivery_id):
             conn.commit()
             flash("Pickup confirmed! Head to the receiver.", "success")
             return redirect(url_for("driver_dashboard"))
-
 
     conn.close()
     return render_template("driver_pickup.html", title="Confirm Pickup", delivery=delivery)

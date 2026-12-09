@@ -31,7 +31,14 @@
 </div>
 
 
-
+{% if 'money' in delivery.item_description|lower or 'cash' in delivery.item_description|lower %}
+<div class="card" style="background: #fff8e1; border-left: 4px solid #a66300; margin-bottom: 15px;">
+    <h3 style="color: #a66300; margin-top:0;">💰 Money Delivery Verification</h3>
+    <p style="font-size: 14px;">The sender indicated this package contains money. Please count the cash in front of the sender and enter the amount below before signing.</p>
+    <label style="font-weight: bold; margin-top: 10px; display: block;">Amount Received (N$)</label>
+    <input type="number" step="0.01" name="cash_amount" required placeholder="e.g. 500.00" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+</div>
+{% endif %}
 
 <script>
 // Signature Pad Logic (Standard)

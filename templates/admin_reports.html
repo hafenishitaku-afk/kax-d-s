@@ -17,7 +17,8 @@
             </tr>
             {% for r in reports %}
             <tr>
-                <td>{{ r.created_at[:10] }}</td>
+               
+                <td>{{ r.created_at.strftime('%Y-%m-%d') if r.created_at.strftime else r.created_at[:10] }}</td>
                 <!-- <td><b>{{ r.reported_name }}</b></td> -->
 
                 <td>

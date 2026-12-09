@@ -25,7 +25,7 @@
             </tr>
             {% for d in deliveries %}
             <tr>
-                <td>{{ d.created_at[:10] }}</td>
+                <td>{{ d.created_at.strftime('%Y-%m-%d') if d.created_at.strftime else d.created_at[:10] }}</td>
                 <td><b>{{ d.item_description }}</b></td>
                 <td>{{ d.receiver_phone }}</td>
                 <td>N$ {{ "%.2f"|format(d.delivery_fee) }}</td>

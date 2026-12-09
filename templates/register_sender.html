@@ -22,7 +22,7 @@
 
             <div style="position: relative;">
                 <input type="password" name="password" required placeholder="Create a strong password">
-                <span onclick="togglePassword('loginPassword')" style="position: absolute; right: 10px; top: 20px; cursor: pointer; font-size: 18px;">👁️</span>
+                <span id="eyeIcon" onclick="togglePassword('loginPassword', 'eyeIcon')" style="position: absolute; right: 10px; top: 12px; cursor: pointer; font-size: 20px; user-select: none;">👁️</span>
             </div>
             <label>Security Word (For password recovery)</label>
             <input type="text" name="security_word" required placeholder="e.g. My first dog's name">
