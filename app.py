@@ -492,11 +492,24 @@ def driver_status():
             
     return render_template("driver_status.html", title="Check Application Status", status_data=status_data)
 
+
 @app.route("/logout")
 def logout():
+    # ✅ Clear their online status immediately so others see them as offline
+    if session.get("user_id"):
+        try:
+            conn = db()
+            c = conn.cursor()
+            execute_query(c, "UPDATE users SET last_active = NULL WHERE id = ?", (session["user_id"],))
+            conn.commit()
+            conn.close()
+        except Exception as e:
+            print(f"Logout update error: {e}")
+
     session.clear()
     flash("Logged out successfully.", "success")
     return redirect(url_for("login"))
+
 
 @app.route("/sender/download-dbox")
 @login_required
