@@ -8,17 +8,23 @@
 
 
 
+
         <!-- ✅ Online Indicators -->
         <div style="display:flex; gap:10px; font-size:12px; font-weight:bold;">
-            <span style="color: {% if sender_online %}#16834b{% else %}#999{% endif %};">
+            <span id="senderDot" style="color: {% if sender_online %}#16834b{% else %}#999{% endif %};">
                 ● Sender
             </span>
             {% if delivery.driver_id %}
-            <span style="color: {% if driver_online %}#16834b{% else %}#999{% endif %};">
+            <span id="driverDot" style="color: {% if driver_online %}#16834b{% else %}#999{% endif %};">
                 ● Driver
             </span>
             {% endif %}
+            <span id="receiverDot" style="color: #16834b;">
+                ● Receiver
+            </span>
         </div>
+
+
     </div>
 
 
@@ -103,12 +109,13 @@
 
 </div>
 
+
 <script>
-    // Auto-scroll to bottom
+    // 1. Auto-scroll to bottom on first load
     var chatBox = document.getElementById('chatBox');
     chatBox.scrollTop = chatBox.scrollHeight;
 
-    // Voice Recording Logic
+    // 2. Voice Recording Logic
     const recordBtn = document.getElementById('recordBtn');
     const audioInput = document.getElementById('audioInput');
     const audioForm = document.getElementById('audioForm');
@@ -152,5 +159,68 @@
             recordBtn.style.background = '#dc3545';
         }
     }
+
+    // 3. ✅ Live AJAX Chat Updates & Online Status
+    let lastMessageId = 0;
+    
+    // Find the last message ID already on the page (to avoid duplicating messages on first poll)
+    const existingMessages = document.querySelectorAll('[data-msg-id]');
+    if (existingMessages.length > 0) {
+        lastMessageId = parseInt(existingMessages[existingMessages.length - 1].getAttribute('data-msg-id'));
+    }
+
+    function fetchNewMessages() {
+        fetch(`/api/delivery/{{ delivery.id }}/messages`)
+            .then(response => response.json())
+            .then(data => {
+                // Update Online Status dots
+                document.getElementById('senderDot').style.color = data.sender_online ? '#16834b' : '#999';
+                document.getElementById('driverDot').style.color = data.driver_online ? '#16834b' : '#999';
+
+                // Add new messages without reloading
+                let newMessagesFound = false;
+                data.chats.forEach(chat => {
+                    if (chat.id > lastMessageId) {
+                        lastMessageId = chat.id;
+                        newMessagesFound = true;
+                        
+                        let msgHtml = '';
+                        if (chat.sender_type === 'System') {
+                            msgHtml = `
+                                <div data-msg-id="${chat.id}" style="align-self: center; text-align: center; background: #fff3cd; color: #856404; padding: 8px 15px; border-radius: 8px; font-size: 12px; font-weight: bold; max-width: 90%; margin: 10px 0; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
+                                    ${chat.message}
+                                    <div style="font-size: 10px; color: #a68a44; margin-top: 4px;">${chat.local_time}</div>
+                                </div>`;
+                        } else {
+                            const isMe = chat.sender_type === "{{ current_user }}";
+                            const align = isMe ? 'align-self: flex-end; background: #dcf8c6; border-radius: 8px 8px 0 8px;' : 'align-self: flex-start; background: white; border-radius: 8px 8px 8px 0;';
+                            
+                            let content = '';
+                            if (chat.message) content = `<div>${chat.message}</div>`;
+                            else if (chat.audio_path) content = `<audio controls src="/static/${chat.audio_path}" style="max-width: 100%; height: 40px;"></audio>`;
+
+                            msgHtml = `
+                                <div data-msg-id="${chat.id}" style="max-width: 80%; ${align} padding: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
+                                    <div style="font-size: 11px; font-weight: bold; color: #667085; margin-bottom: 4px;">${chat.sender_type}</div>
+                                    ${content}
+                                    <div style="font-size: 10px; color: #667085; text-align: right; margin-top: 5px;">${chat.local_time}</div>
+                                </div>`;
+                        }
+                        
+                        chatBox.insertAdjacentHTML('beforeend', msgHtml);
+                    }
+                });
+
+                if (newMessagesFound) {
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                    // Optional: Play a notification sound for new messages
+                    // new Audio('https://actions.google.com/sounds/v1/alarms/pop_up.ogg').play();
+                }
+            });
+    }
+
+    // Poll for new messages every 3 seconds
+    setInterval(fetchNewMessages, 3000);
 </script>
+
 {% endblock %}

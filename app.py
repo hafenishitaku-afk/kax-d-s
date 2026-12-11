@@ -266,6 +266,74 @@ def check_new_deliveries():
     return jsonify({"count": count})
 
 
+@app.route("/api/delivery/<int:delivery_id>/messages")
+def get_new_messages(delivery_id):
+    # Check permissions (Sender, Driver, or Receiver)
+    is_receiver = session.get("receiver_delivery_id") == delivery_id
+    is_sender = session.get("role") == "sender"
+    is_driver = session.get("role") == "driver"
+    
+    if not (is_receiver or is_sender or is_driver):
+        return jsonify({"error": "Unauthorized"}), 403
+
+    conn = db()
+    c = conn.cursor()
+    
+    # Get messages
+    chats = execute_query(c, """
+        SELECT * FROM delivery_chat 
+        WHERE delivery_id = ? 
+        ORDER BY created_at ASC
+    """, (delivery_id,)).fetchall()
+    
+    # Format the messages for Javascript
+    formatted_chats = []
+    for chat in chats:
+        # Format time
+        local_time = "Unknown"
+        if chat.get("created_at"):
+            try:
+                if isinstance(chat["created_at"], str):
+                    raw_time = chat["created_at"].replace("T", " ").split(".")[0]
+                    dt = datetime.strptime(raw_time, "%Y-%m-%d %H:%M:%S" if len(raw_time) == 19 else "%Y-%m-%d %H:%M")
+                else:
+                    dt = chat["created_at"]
+                local_time = (dt + timedelta(hours=2)).strftime("%H:%M")
+            except: pass
+
+        formatted_chats.append({
+            "id": chat["id"],
+            "sender_type": chat["sender_type"],
+            "message": chat["message"],
+            "audio_path": chat["audio_path"],
+            "local_time": local_time
+        })
+
+    # Check who is online
+    delivery = execute_query(c, "SELECT sender_id, driver_id FROM deliveries WHERE id = ?", (delivery_id,)).fetchone()
+    
+    def check_online(user_id):
+        if not user_id: return False
+        u = execute_query(c, "SELECT last_active FROM users WHERE id = ?", (user_id,)).fetchone()
+        if not u or not u["last_active"]: return False
+        try:
+            last = datetime.fromisoformat(u["last_active"]) if isinstance(u["last_active"], str) else u["last_active"]
+            if last.tzinfo is None: last = last.replace(tzinfo=timezone.utc)
+            return (datetime.now(timezone.utc) - last) < timedelta(minutes=3)
+        except: return False
+
+    sender_online = check_online(delivery["sender_id"])
+    driver_online = check_online(delivery["driver_id"])
+    
+    conn.close()
+    
+    return jsonify({
+        "chats": formatted_chats,
+        "sender_online": sender_online,
+        "driver_online": driver_online
+    })
+
+
 # 2. Edit Staff / Manager
 @app.route("/admin/users/<int:user_id>/edit/staff", methods=["GET", "POST"])
 @login_required

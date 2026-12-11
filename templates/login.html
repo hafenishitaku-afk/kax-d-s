@@ -1,51 +1,77 @@
 <!doctype html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>KAX Delivery Services</title>
 
-
     <style>
-        body { 
-            font-family: sans-serif; 
-            
-            /* ✅ Background Image & Dark Overlay */
-            background-image: url("{{ url_for('static', filename='KAX Delivery Services_ Connected Namibia.png') }}");
+        body {
+            font-family: system-ui, sans-serif;
 
+            /* ✅ Background Image Setup */
+            background-image: url("{{ url_for('static', filename='KAX D-S Delivery Services Banner.png') }}");
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
-            
-            display: flex; 
-            justify-content: center; 
-            align-items: center; 
-            /* height: 100vh;  */
-            margin: 0; 
-            color: #333; 
+            background-attachment: fixed;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: #333;
         }
-        
-        .card { 
-            background: white; 
-            padding: 50px; 
-            border-radius: 12px; 
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
-            width: 350px; 
-            text-align: center; 
+
+        .card {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+            box-sizing: border-box;
+            margin: 20px; /* breathing room on small screens */
         }
-        
+
         h1 { color: #0d1f46; margin-top: 0; }
         p { color: #667085; margin-bottom: 20px; }
-        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
-        button { width: 100%; padding: 12px; background: #ffe500; border: none; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; margin-top: 10px; }
-        .flash { padding: 10px; margin-bottom: 10px; border-radius: 5px; background: #fdeceb; color: #dc3545; font-size: 14px; }
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #ffe500;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .flash {
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            background: #fdeceb;
+            color: #dc3545;
+            font-size: 14px;
+        }
         .flash.success { background: #e8f7ef; color: #16834b; }
     </style>
-            
 </head>
 <body>
     <div class="card">
         <h1>KAX D-S</h1>
         <p>Trusted Delivery Services</p>
-        
+
         {% with msgs = get_flashed_messages(with_categories=true) %}
             {% for cat, msg in msgs %}
                 <div class="flash {{ cat }}">{{ msg }}</div>
@@ -53,30 +79,28 @@
         {% endwith %}
 
         <form method="post">
-            <!-- ✅ CSRF Token Added -->
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            
+
             <input type="text" name="username" placeholder="Username" required>
 
-
             <div style="position: relative; margin: 10px 0;">
-                <input type="password" name="password" id="loginPassword" placeholder="Password" required style="width: 100%; padding: 12px; padding-right: 40px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box;">
-                <span id="eyeIcon" onclick="togglePassword('loginPassword', 'eyeIcon')" style="position: absolute; right: 15px; top: 14px; cursor: pointer; font-size: 18px; z-index: 10; user-select: none;">👁️</span>
+                <input type="password" name="password" id="loginPassword" placeholder="Password" required
+                       style="width: 100%; padding: 12px; padding-right: 40px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; margin: 0;">
+                <span id="eyeIcon" onclick="togglePassword('loginPassword', 'eyeIcon')"
+                      style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 18px; user-select: none;">👁️</span>
             </div>
 
             <button type="submit">Sign In</button>
 
-            <!-- ✅ RESET PASSWORD LINK ADDED HERE -->
             <div style="text-align: right; margin-top: 15px;">
                 <a href="{{ url_for('reset_password') }}" style="color: #dc3545; font-size: 13px; text-decoration: none; font-weight: bold;">Forgot Password?</a>
             </div>
         </form>
 
-        <!-- Link to Driver Registration -->
         <div style="margin-top: 20px; border-top: 1px solid #eee; padding-top: 15px;">
             <p style="font-size: 14px; color: #667085;">Want to drive for KAX D-S?</p>
             <a href="{{ url_for('register_driver') }}" style="display:inline-block; padding: 10px 20px; background: #0d1f46; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; margin-bottom:10px;">🚗 Register as Driver</a>
-            
+
             <p style="font-size: 12px; color: #667085; margin-top: 5px;">Already applied?</p>
             <a href="{{ url_for('driver_status') }}" style="display:inline-block; padding: 8px 15px; background: #f8f9fa; color: #0d1f46; border: 1px solid #ccc; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 13px;">🔍 Check Application Status</a>
 
@@ -84,13 +108,11 @@
             <a href="{{ url_for('register_sender') }}" style="display:inline-block; padding: 10px 20px; background: #ffe500; color: #111; text-decoration: none; border-radius: 5px; font-weight: bold;">📦 Register as Sender</a>
         </div>
 
-        <!-- ✅ Receiver Login Link -->
         <div style="margin-top: 20px; border-top: 1px solid #eee; padding-top: 15px;">
             <p style="font-size: 14px; color: #667085;">Waiting for a package?</p>
             <a href="{{ url_for('receiver_login') }}" style="display:inline-block; padding: 10px 20px; background: #17a2b8; color: white; text-decoration: none; border-radius: 5px; font-weight: bold;">📦 Track My Package</a>
         </div>
     </div>
-
 
 <script>
     function togglePassword(inputId, iconId) {
@@ -98,14 +120,12 @@
         var icon = document.getElementById(iconId);
         if (input.type === "password") {
             input.type = "text";
-            icon.innerHTML = "🙈"; // Hide icon
+            icon.innerHTML = "🙈";
         } else {
             input.type = "password";
-            icon.innerHTML = "👁️"; // Show icon
+            icon.innerHTML = "👁️";
         }
     }
 </script>
-
-
 </body>
 </html>

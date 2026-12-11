@@ -284,6 +284,7 @@
         });
     </script>
 
+
 <!-- ✅ Sound Notification System -->
 <audio id="notificationSound" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" preload="auto"></audio>
 
@@ -295,9 +296,16 @@
             .then(response => response.json())
             .then(data => {
                 if (data.count > lastDeliveryCount) {
-                    // New delivery found! Play sound and reload
+                    // New delivery found! Play sound
                     document.getElementById('notificationSound').play();
-                    setTimeout(() => { location.reload(); }, 2000); // Wait 2s, then reload
+                    
+                    // Show a browser notification if allowed
+                    if (Notification.permission === "granted") {
+                        new Notification("New KAX Delivery Available!", { body: "Check your dashboard to accept." });
+                    }
+                    
+                    // Change the "Available" stat number without reloading
+                    document.querySelector('.available-stat').innerText = data.count;
                 }
                 lastDeliveryCount = data.count;
             });
