@@ -276,20 +276,22 @@ def get_new_messages(delivery_id):
     if not (is_receiver or is_sender or is_driver):
         return jsonify({"error": "Unauthorized"}), 403
 
+    # ✅ Get the last_id passed from Javascript
+    last_id = request.args.get("last_id", 0, type=int)
+
     conn = db()
     c = conn.cursor()
     
-    # Get messages
+    # ✅ ONLY fetch messages newer than last_id
     chats = execute_query(c, """
         SELECT * FROM delivery_chat 
-        WHERE delivery_id = ? 
+        WHERE delivery_id = ? AND id > ?
         ORDER BY created_at ASC
-    """, (delivery_id,)).fetchall()
+    """, (delivery_id, last_id)).fetchall()
     
     # Format the messages for Javascript
     formatted_chats = []
     for chat in chats:
-        # Format time
         local_time = "Unknown"
         if chat.get("created_at"):
             try:
@@ -324,14 +326,54 @@ def get_new_messages(delivery_id):
 
     sender_online = check_online(delivery["sender_id"])
     driver_online = check_online(delivery["driver_id"])
+    receiver_online = is_receiver # ✅ Receiver is online if they are actively making this request
     
     conn.close()
     
     return jsonify({
         "chats": formatted_chats,
         "sender_online": sender_online,
-        "driver_online": driver_online
+        "driver_online": driver_online,
+        "receiver_online": receiver_online # ✅ Added
     })
+
+@app.route("/api/admin/check-updates")
+@login_required
+def check_admin_updates():
+    if session.get("role") != "admin":
+        return jsonify({"error": "Unauthorized"}), 403
+        
+    conn = db()
+    c = conn.cursor()
+    
+    # Count pending drivers and pending reports
+    pending_drivers = get_count(c, "SELECT COUNT(*) FROM users WHERE role = 'driver' AND status = 'Pending'")
+    pending_reports = get_count(c, "SELECT COUNT(*) FROM reports WHERE status = 'Pending'")
+    
+    conn.close()
+    
+    return jsonify({
+        "pending_drivers": pending_drivers,
+        "pending_reports": pending_reports
+    })
+
+@app.route("/api/sender/check-status")
+@login_required
+def check_sender_status():
+    if session.get("role") != "sender":
+        return jsonify({"error": "Unauthorized"}), 403
+        
+    conn = db()
+    c = conn.cursor()
+    
+    # Get all delivery statuses for this sender
+    deliveries = execute_query(c, "SELECT id, status, driver_id FROM deliveries WHERE sender_id = ?", (session["user_id"],)).fetchall()
+    conn.close()
+    
+    # Format as a dictionary {delivery_id: status}
+    status_map = {d["id"]: d["status"] for d in deliveries}
+    
+    return jsonify({"statuses": status_map})
 
 
 # 2. Edit Staff / Manager

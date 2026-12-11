@@ -22,10 +22,12 @@
             <h3 style="margin:0; color:#667085; font-size:14px; text-transform:uppercase;">Total Senders</h3>
             <h1 style="font-size: 42px; margin: 10px 0; color:#0d1f46;">{{ total_senders }}</h1>
         </div>
+
         <div class="card" style="text-align: center; border-left: 5px solid #a66300; background: #fff8e1;">
             <h3 style="margin:0; color:#a66300; font-size:14px; text-transform:uppercase;">Pending Driver Approvals</h3>
-            <h1 style="font-size: 42px; margin: 10px 0; color:#a66300;">{{ pending_drivers }}</h1>
+            <h1 id="pending-drivers-stat" style="font-size: 42px; margin: 10px 0; color:#a66300;">{{ pending_drivers }}</h1>
         </div>
+
         <div class="card" style="text-align: center; border-left: 5px solid #16834b; background: #e8f7ef;">
             <h3 style="margin:0; color:#16834b; font-size:14px; text-transform:uppercase;">Total Deliveries</h3>
             <h1 style="font-size: 42px; margin: 10px 0; color:#16834b;">{{ total_deliveries }}</h1>
@@ -104,5 +106,52 @@
             </table>
         </div>
     </div>
+
+
+<audio id="adminAlertSound" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" preload="auto"></audio>
+
+<script>
+    // ✅ Unlock audio on first click
+    document.body.addEventListener('click', function() {
+        var audio = document.getElementById('adminAlertSound');
+        if (audio) {
+            audio.play().then(() => {
+                audio.pause();
+                audio.currentTime = 0;
+            }).catch(e => console.log("Audio unlock failed", e));
+        }
+    }, { once: true });
+
+    // Set initial counts (passed from the backend template)
+    let lastDriverCount = {{ pending_drivers }};
+    let lastReportCount = 0; // Assuming you have a reports stat, otherwise start at 0
+    
+    setInterval(function() {
+        fetch('/api/admin/check-updates')
+            .then(response => response.json())
+            .then(data => {
+                let playSound = false;
+                
+                // Check for new drivers
+                if (data.pending_drivers > lastDriverCount) {
+                    playSound = true;
+                    lastDriverCount = data.pending_drivers;
+                    // Update the DOM if you have an ID on the stat card
+                    let driverStat = document.getElementById('pending-drivers-stat');
+                    if (driverStat) driverStat.innerText = data.pending_drivers;
+                }
+                
+                // Check for new reports
+                if (data.pending_reports > lastReportCount) {
+                    playSound = true;
+                    lastReportCount = data.pending_reports;
+                }
+
+                if (playSound) {
+                    document.getElementById('adminAlertSound').play().catch(e => console.log(e));
+                }
+            });
+    }, 10000); // Check every 10 seconds
+</script>
 
 {% endblock %}

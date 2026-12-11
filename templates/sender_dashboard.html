@@ -30,11 +30,13 @@
                 <td>{{ d.receiver_phone }}</td>
                 <td>N$ {{ "%.2f"|format(d.delivery_fee) }}</td>
                 <td>
-                    <span style="padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 12px;
+
+                    <span id="status-badge-{{ d.id }}" data-delivery-id="{{ d.id }}" data-status="{{ d.status }}" style="padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 12px;
                         background: {% if d.status == 'Pending' %}#fff8e1{% elif d.status == 'Accepted' %}#e0f7fa{% elif d.status == 'PickedUp' %}#e8f7ef{% elif d.status == 'Delivered' %}#e8f7ef{% else %}#fdeceb{% endif %};
                         color: {% if d.status == 'Pending' %}#a66300{% elif d.status == 'Accepted' %}#006064{% elif d.status == 'PickedUp' %}#16834b{% elif d.status == 'Delivered' %}#16834b{% else %}#dc3545{% endif %};">
                         {{ d.status }}
                     </span>
+
                 </td>
 
                 <td>
@@ -79,4 +81,50 @@
             {% endfor %}
         </table>
     </div>
+
+
+
+<audio id="statusSound" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" preload="auto"></audio>
+
+<script>
+    // Unlock audio
+    document.body.addEventListener('click', function() {
+        document.getElementById('statusSound').play().catch(e=>console.log(e));
+    }, { once: true });
+
+    let previousStatuses = {};
+    
+    // Initial load of statuses
+    document.querySelectorAll('[data-delivery-id]').forEach(el => {
+        previousStatuses[el.getAttribute('data-delivery-id')] = el.getAttribute('data-status');
+    });
+
+    setInterval(function() {
+        fetch('/api/sender/check-status')
+            .then(response => response.json())
+            .then(data => {
+                let statusChanged = false;
+                
+                Object.keys(data.statuses).forEach(id => {
+                    let newStatus = data.statuses[id];
+                    if (previousStatuses[id] && previousStatuses[id] !== newStatus) {
+                        statusChanged = true;
+                        // Update the DOM directly
+                        let statusEl = document.querySelector(`[data-delivery-id="${id}"]`);
+                        if (statusEl) {
+                            statusEl.innerText = newStatus;
+                            // Optionally update color based on status
+                        }
+                        previousStatuses[id] = newStatus;
+                    }
+                });
+
+                if (statusChanged) {
+                    // Play sound when a driver accepts or delivers!
+                    document.getElementById('statusSound').play().catch(e=>console.log(e));
+                }
+            });
+    }, 5000); // Check every 5 seconds
+</script>
+
 {% endblock %}

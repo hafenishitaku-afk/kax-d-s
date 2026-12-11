@@ -289,15 +289,27 @@
 <audio id="notificationSound" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" preload="auto"></audio>
 
 <script>
+    // ✅ 1. Unlock audio on first click
+    document.body.addEventListener('click', function() {
+        var audio = document.getElementById('notificationSound');
+        if (audio) {
+            audio.play().then(() => {
+                audio.pause();
+                audio.currentTime = 0;
+            }).catch(e => console.log("Audio unlock failed", e));
+        }
+    }, { once: true });
+
     let lastDeliveryCount = {{ stats.available }};
     
+    // ✅ 2. Check for new deliveries every 10 seconds
     setInterval(function() {
         fetch('/api/check-new-deliveries')
             .then(response => response.json())
             .then(data => {
                 if (data.count > lastDeliveryCount) {
                     // New delivery found! Play sound
-                    document.getElementById('notificationSound').play();
+                    document.getElementById('notificationSound').play().catch(e=>console.log(e));
                     
                     // Show a browser notification if allowed
                     if (Notification.permission === "granted") {
@@ -305,7 +317,10 @@
                     }
                     
                     // Change the "Available" stat number without reloading
-                    document.querySelector('.available-stat').innerText = data.count;
+                    let availStat = document.querySelector('.available-stat');
+                    if (availStat) {
+                        availStat.innerText = data.count;
+                    }
                 }
                 lastDeliveryCount = data.count;
             });

@@ -109,13 +109,25 @@
 
 </div>
 
+<audio id="chatPopSound" src="https://actions.google.com/sounds/v1/alarms/pop_up.ogg" preload="auto"></audio>
 
 <script>
     // 1. Auto-scroll to bottom on first load
     var chatBox = document.getElementById('chatBox');
     chatBox.scrollTop = chatBox.scrollHeight;
 
-    // 2. Voice Recording Logic
+    // ✅ 2. Audio Unlock (Browsers block sounds until the user clicks)
+    document.body.addEventListener('click', function() {
+        var audio = document.getElementById('chatPopSound');
+        if (audio) {
+            audio.play().then(() => {
+                audio.pause();
+                audio.currentTime = 0;
+            }).catch(e => console.log("Audio unlock failed", e));
+        }
+    }, { once: true });
+
+    // 3. Voice Recording Logic
     const recordBtn = document.getElementById('recordBtn');
     const audioInput = document.getElementById('audioInput');
     const audioForm = document.getElementById('audioForm');
@@ -160,7 +172,7 @@
         }
     }
 
-    // 3. ✅ Live AJAX Chat Updates & Online Status
+    // 4. ✅ Live AJAX Chat Updates & Online Status
     let lastMessageId = 0;
     
     // Find the last message ID already on the page (to avoid duplicating messages on first poll)
@@ -170,12 +182,17 @@
     }
 
     function fetchNewMessages() {
-        fetch(`/api/delivery/{{ delivery.id }}/messages`)
+        // ✅ Pass the lastMessageId to the API so it only fetches NEW messages
+        fetch(`/api/delivery/{{ delivery.id }}/messages?last_id=${lastMessageId}`)
             .then(response => response.json())
             .then(data => {
-                // Update Online Status dots
+
+                // Update Online Status
                 document.getElementById('senderDot').style.color = data.sender_online ? '#16834b' : '#999';
                 document.getElementById('driverDot').style.color = data.driver_online ? '#16834b' : '#999';
+                if (document.getElementById('receiverDot')) {
+                    document.getElementById('receiverDot').style.color = data.receiver_online ? '#16834b' : '#999';
+                }
 
                 // Add new messages without reloading
                 let newMessagesFound = false;
@@ -208,13 +225,17 @@
                         }
                         
                         chatBox.insertAdjacentHTML('beforeend', msgHtml);
+                        
+                        // ✅ Play sound if it's NOT a system message and NOT sent by me
+                        if (chat.sender_type !== 'System' && chat.sender_type !== "{{ current_user }}") {
+                            document.getElementById('chatPopSound').play().catch(e => console.log("Audio block", e));
+                        }
+
                     }
                 });
 
                 if (newMessagesFound) {
                     chatBox.scrollTop = chatBox.scrollHeight;
-                    // Optional: Play a notification sound for new messages
-                    // new Audio('https://actions.google.com/sounds/v1/alarms/pop_up.ogg').play();
                 }
             });
     }
