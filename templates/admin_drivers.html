@@ -98,10 +98,14 @@
                             <h3>Reset Driver Password</h3>
                             <form method="post" action="{{ url_for('admin_reset_password', user_id=d.id) }}">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            
+
                                 <div style="position: relative; margin: 10px 0;">
-                                    <input type="text" name="new_password" required placeholder="Enter new password" style="width:100%; padding:10px; margin-bottom:15px;">
+                                    <!-- ✅ Added id="loginPassword" -->
+                                    <input type="text" name="new_password" id="loginPassword" required placeholder="Enter new password" style="width:100%; padding:10px; margin-bottom:15px;">
                                     <span id="eyeIcon" onclick="togglePassword('loginPassword', 'eyeIcon')" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 18px; user-select: none;">👁️</span>
                                 </div>
+
 
                                 <div style="display:flex; gap:10px;">
                                     <button type="submit" style="background:#16834b; color:white; padding:10px; border:none; border-radius:5px; cursor:pointer; width:100%;">Save</button>

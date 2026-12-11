@@ -42,10 +42,12 @@
             <input type="file" name="profile_photo" accept="image/*">
 
             
+
             <div style="position: relative; margin: 10px 0;">
                 <label>Temporary Password</label>
-                <input type="text" name="password" required placeholder="e.g. KaxTemp2024!">
-                <span id="eyeIcon" onclick="togglePassword('loginPassword', 'eyeIcon')" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 18px; user-select: none;">👁️</span>
+                <!-- ✅ Added id="loginPassword" -->
+                <input type="text" name="password" id="loginPassword" required placeholder="e.g. KaxTemp2024!">
+                <span id="eyeIcon" onclick="togglePassword('loginPassword', 'eyeIcon')" style="position: absolute; right: 15px; bottom: 15px; cursor: pointer; font-size: 18px; user-select: none;">👁️</span>
             </div>            
             
             <label>Role</label>
