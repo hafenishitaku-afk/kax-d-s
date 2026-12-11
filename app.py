@@ -265,7 +265,6 @@ def check_new_deliveries():
     conn.close()
     return jsonify({"count": count})
 
-
 @app.route("/api/delivery/<int:delivery_id>/messages")
 def get_new_messages(delivery_id):
     # Check permissions (Sender, Driver, or Receiver)
@@ -312,7 +311,8 @@ def get_new_messages(delivery_id):
         })
 
     # Check who is online
-    delivery = execute_query(c, "SELECT sender_id, driver_id FROM deliveries WHERE id = ?", (delivery_id,)).fetchone()
+    # ✅ Added 'status' to the SELECT statement
+    delivery = execute_query(c, "SELECT sender_id, driver_id, status FROM deliveries WHERE id = ?", (delivery_id,)).fetchone()
     
     def check_online(user_id):
         if not user_id: return False
@@ -326,7 +326,9 @@ def get_new_messages(delivery_id):
 
     sender_online = check_online(delivery["sender_id"])
     driver_online = check_online(delivery["driver_id"])
-    receiver_online = is_receiver # ✅ Receiver is online if they are actively making this request
+    
+    # ✅ Receiver is online if the package is PickedUp or Delivered
+    receiver_online = True if delivery["status"] in ['PickedUp', 'Delivered'] else False
     
     conn.close()
     
@@ -334,7 +336,7 @@ def get_new_messages(delivery_id):
         "chats": formatted_chats,
         "sender_online": sender_online,
         "driver_online": driver_online,
-        "receiver_online": receiver_online # ✅ Added
+        "receiver_online": receiver_online
     })
 
 @app.route("/api/admin/check-updates")
