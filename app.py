@@ -326,9 +326,22 @@ def get_new_messages(delivery_id):
 
     sender_online = check_online(delivery["sender_id"])
     driver_online = check_online(delivery["driver_id"])
-    
-    # ✅ Receiver is online if the package is PickedUp or Delivered
-    receiver_online = True if delivery["status"] in ['PickedUp', 'Delivered'] else False
+    receiver_online = False
+    if is_receiver:
+        # If the person making this request is the Receiver, they are online!
+        receiver_online = True
+        session["receiver_last_active"] = datetime.now(timezone.utc).isoformat()
+    else:
+        # If the Sender or Driver is asking, check when the Receiver last pinged
+        receiver_last_active = session.get("receiver_last_active")
+        # Note: This session trick only works if the server is running a single process (which is true for Render free tier)
+        if receiver_last_active:
+            try:
+                last = datetime.fromisoformat(receiver_last_active)
+                receiver_online = (datetime.now(timezone.utc) - last) < timedelta(minutes=2)
+            except:
+                pass
+
     
     conn.close()
     
@@ -2293,6 +2306,7 @@ def receiver_confirm():
             
             conn.commit()
             session.pop("receiver_delivery_id", None)
+            session.pop("receiver_last_active", None)
             return render_template("receiver_success.html", title="Delivery Confirmed")
 
 
@@ -2622,7 +2636,22 @@ def delivery_chat(delivery_id):
 
     sender_online = is_online(delivery["sender_id"])
     driver_online = is_online(delivery["driver_id"])
-    receiver_online = True if delivery["status"] in ['PickedUp', 'Delivered'] else False
+    receiver_online = False
+    if is_receiver:
+        # If the person making this request is the Receiver, they are online!
+        receiver_online = True
+        session["receiver_last_active"] = datetime.now(timezone.utc).isoformat()
+    else:
+        # If the Sender or Driver is asking, check when the Receiver last pinged
+        receiver_last_active = session.get("receiver_last_active")
+        # Note: This session trick only works if the server is running a single process (which is true for Render free tier)
+        if receiver_last_active:
+            try:
+                last = datetime.fromisoformat(receiver_last_active)
+                receiver_online = (datetime.now(timezone.utc) - last) < timedelta(minutes=2)
+            except:
+                pass
+
     
     conn.close()
 
