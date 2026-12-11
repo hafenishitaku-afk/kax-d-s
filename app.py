@@ -2563,6 +2563,8 @@ def delivery_chat(delivery_id):
     elif is_sender: sender_type = "Sender"
     elif is_driver: sender_type = "Driver"
 
+
+
     # 4. Handle POST (New message or voice note)
     if request.method == "POST":
         message = request.form.get("message", "").strip()
@@ -2576,21 +2578,43 @@ def delivery_chat(delivery_id):
             conn.commit()
             
         elif audio_data and audio_data.filename:
-            # Save the audio file
             import os
-            filename = f"voice_{delivery_id}_{uuid.uuid4().hex}.webm"
-            audio_folder = os.path.join(BASE, 'static', 'audio')
-            os.makedirs(audio_folder, exist_ok=True)
-            filepath = os.path.join(audio_folder, filename)
-            audio_data.save(filepath)
+            import cloudinary
+            import cloudinary.uploader
             
-            execute_query(c, """
-                INSERT INTO delivery_chat (delivery_id, sender_type, audio_path)
-                VALUES (?, ?, ?)
-            """, (delivery_id, sender_type, f"audio/{filename}"))
-            conn.commit()
+            cloudinary.config(
+                cloud_name=os.environ.get("CLOUDINARY_CLOUD_NAME"),
+                api_key=os.environ.get("CLOUDINARY_API_KEY"),
+                api_secret=os.environ.get("CLOUDINARY_API_SECRET"),
+                secure=True
+            )
+
+            import uuid
+            filename = f"voice_{delivery_id}_{uuid.uuid4().hex}"
+            
+            try:
+                # ✅ Upload to Cloudinary
+                result = cloudinary.uploader.upload(
+                    audio_data, 
+                    resource_type="video", # Cloudinary uses 'video' for audio
+                    folder="kax_audio", 
+                    public_id=filename
+                )
+                audio_url = result["secure_url"]
+                
+                execute_query(c, """
+                    INSERT INTO delivery_chat (delivery_id, sender_type, audio_path)
+                    VALUES (?, ?, ?)
+                """, (delivery_id, sender_type, audio_url))
+                conn.commit()
+                
+            except Exception as e:
+                print(f"Audio Upload Error: {e}")
+                flash("Failed to upload voice note.", "danger")
             
         return redirect(url_for("delivery_chat", delivery_id=delivery_id))
+
+
 
     chats = execute_query(c, """
         SELECT * FROM delivery_chat 
