@@ -33,19 +33,20 @@
         <div style="flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;" id="chatBox">
 
 
-
             {% for chat in chats %}
                 
-                <!-- ✅ SYSTEM MESSAGES (Hold, Resume, Pickup, Delivered, Accept) -->
+                <!-- ✅ SYSTEM MESSAGES -->
                 {% if chat.sender_type == 'System' %}
-                    <div style="align-self: center; text-align: center; background: #fff3cd; color: #856404; padding: 8px 15px; border-radius: 8px; font-size: 12px; font-weight: bold; max-width: 90%; margin: 10px 0; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
+                    <!-- ✅ ADDED data-msg-id HERE -->
+                    <div data-msg-id="{{ chat.id }}" style="align-self: center; text-align: center; background: #fff3cd; color: #856404; padding: 8px 15px; border-radius: 8px; font-size: 12px; font-weight: bold; max-width: 90%; margin: 10px 0; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">
                         {{ chat.message }}
                         <div style="font-size: 10px; color: #a68a44; margin-top: 4px;">{{ chat.local_time }}</div>
                     </div>
 
                 <!-- REGULAR MESSAGES -->
                 {% else %}
-                    <div style="max-width: 80%; 
+                    <!-- ✅ ADDED data-msg-id HERE -->
+                    <div data-msg-id="{{ chat.id }}" style="max-width: 80%; 
                         {% if chat.sender_type == current_user %}
                             align-self: flex-end; background: #dcf8c6; border-radius: 8px 8px 0 8px;
                         {% else %}

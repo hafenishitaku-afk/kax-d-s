@@ -2513,6 +2513,7 @@ def update_last_active():
 
 
 import uuid
+from datetime import datetime, timedelta, timezone
 
 @app.route("/delivery/<int:delivery_id>/chat", methods=["GET", "POST"])
 def delivery_chat(delivery_id):
@@ -2577,12 +2578,10 @@ def delivery_chat(delivery_id):
     """, (delivery_id,)).fetchall()  
     
     # ✅ FIX THE TIME: Add 2 hours to each chat timestamp
-    from datetime import datetime, timedelta, timezone
     for chat in chats:
         if chat.get("created_at"):
             try:
                 if isinstance(chat["created_at"], str):
-                    # Handle SQLite string format
                     raw_time = chat["created_at"].replace("T", " ").split(".")[0]
                     if len(raw_time) == 19:
                         dt = datetime.strptime(raw_time, "%Y-%m-%d %H:%M:%S")
@@ -2590,12 +2589,10 @@ def delivery_chat(delivery_id):
                         dt = datetime.strptime(raw_time, "%Y-%m-%d %H:%M")
                     chat["local_time"] = (dt + timedelta(hours=2)).strftime("%H:%M")
                 else:
-                    # Handle Postgres datetime object
                     chat["local_time"] = (chat["created_at"] + timedelta(hours=2)).strftime("%H:%M")
             except Exception as e:
                 print(f"Time error: {e}")
                 chat["local_time"] = "Unknown"
-
 
     # ✅ ONLINE/OFFLINE STATUS CHECKER
     def is_online(user_id):
@@ -2604,18 +2601,15 @@ def delivery_chat(delivery_id):
         if not u or not u["last_active"]: return False
         
         try:
-            from datetime import datetime, timezone
-            # Parse the UTC string
-            last = datetime.fromisoformat(u["last_active"])
-            # If they were active in the last 3 minutes, they are online
+            last = datetime.fromisoformat(u["last_active"]) if isinstance(u["last_active"], str) else u["last_active"]
+            if last.tzinfo is None: last = last.replace(tzinfo=timezone.utc)
             return (datetime.now(timezone.utc) - last) < timedelta(minutes=3)
         except Exception as e:
-            print(f"Online status error: {e}")
             return False
-
 
     sender_online = is_online(delivery["sender_id"])
     driver_online = is_online(delivery["driver_id"])
+    receiver_online = True if delivery["status"] in ['PickedUp', 'Delivered'] else False
     
     conn.close()
 
@@ -2625,7 +2619,9 @@ def delivery_chat(delivery_id):
                            chats=chats, 
                            current_user=sender_type,
                            sender_online=sender_online,
-                           driver_online=driver_online) # ✅ Passed to template
+                           driver_online=driver_online,
+                           receiver_online=receiver_online) # ✅ Added
+
 
 if __name__ == "__main__":
     init_db()
