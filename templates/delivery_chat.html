@@ -19,9 +19,11 @@
                 ● Driver
             </span>
             {% endif %}
-            <span id="receiverDot" style="color: #16834b;">
+
+            <span id="receiverDot" style="color: {% if receiver_online %}#16834b{% else %}#999{% endif %};">
                 ● Receiver
             </span>
+
         </div>
 
 
@@ -61,7 +63,9 @@
                         {% if chat.message %}
                             <div>{{ chat.message }}</div>
                         {% elif chat.audio_path %}
-                            <audio controls src="{{ url_for('static', filename=chat.audio_path) }}" style="max-width: 100%; height: 40px;"></audio>
+                            <!-- In the Jinja Loop -->
+                            <audio controls src="{{ chat.audio_path }}" style="max-width: 100%; height: 40px;"></audio>
+
                         {% endif %}
                         
                         <div style="font-size: 10px; color: #667085; text-align: right; margin-top: 5px;">
@@ -215,7 +219,7 @@
                             
                             let content = '';
                             if (chat.message) content = `<div>${chat.message}</div>`;
-                            else if (chat.audio_path) content = `<audio controls src="/static/${chat.audio_path}" style="max-width: 100%; height: 40px;"></audio>`;
+                            else if (chat.audio_path) content = `<audio controls src="${chat.audio_path}" style="max-width: 100%; height: 40px;"></audio>`;
 
                             msgHtml = `
                                 <div data-msg-id="${chat.id}" style="max-width: 80%; ${align} padding: 10px; box-shadow: 0 1px 2px rgba(0,0,0,0.1);">

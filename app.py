@@ -267,7 +267,6 @@ def check_new_deliveries():
 
 @app.route("/api/delivery/<int:delivery_id>/messages")
 def get_new_messages(delivery_id):
-    # Check permissions (Sender, Driver, or Receiver)
     is_receiver = session.get("receiver_delivery_id") == delivery_id
     is_sender = session.get("role") == "sender"
     is_driver = session.get("role") == "driver"
@@ -275,20 +274,23 @@ def get_new_messages(delivery_id):
     if not (is_receiver or is_sender or is_driver):
         return jsonify({"error": "Unauthorized"}), 403
 
-    # ✅ Get the last_id passed from Javascript
     last_id = request.args.get("last_id", 0, type=int)
 
     conn = db()
     c = conn.cursor()
     
-    # ✅ ONLY fetch messages newer than last_id
+    # ✅ If the Receiver is making this request, update their heartbeat in the DB
+    if is_receiver:
+        now_utc = datetime.now(timezone.utc).isoformat()
+        execute_query(c, "UPDATE deliveries SET receiver_last_active = ? WHERE id = ?", (now_utc, delivery_id))
+        conn.commit()
+    
     chats = execute_query(c, """
         SELECT * FROM delivery_chat 
         WHERE delivery_id = ? AND id > ?
         ORDER BY created_at ASC
     """, (delivery_id, last_id)).fetchall()
     
-    # Format the messages for Javascript
     formatted_chats = []
     for chat in chats:
         local_time = "Unknown"
@@ -310,9 +312,7 @@ def get_new_messages(delivery_id):
             "local_time": local_time
         })
 
-    # Check who is online
-    # ✅ Added 'status' to the SELECT statement
-    delivery = execute_query(c, "SELECT sender_id, driver_id, status FROM deliveries WHERE id = ?", (delivery_id,)).fetchone()
+    delivery = execute_query(c, "SELECT sender_id, driver_id, receiver_last_active FROM deliveries WHERE id = ?", (delivery_id,)).fetchone()
     
     def check_online(user_id):
         if not user_id: return False
@@ -326,22 +326,15 @@ def get_new_messages(delivery_id):
 
     sender_online = check_online(delivery["sender_id"])
     driver_online = check_online(delivery["driver_id"])
+    
+    # ✅ Check the DB for the Receiver's heartbeat
     receiver_online = False
-    if is_receiver:
-        # If the person making this request is the Receiver, they are online!
-        receiver_online = True
-        session["receiver_last_active"] = datetime.now(timezone.utc).isoformat()
-    else:
-        # If the Sender or Driver is asking, check when the Receiver last pinged
-        receiver_last_active = session.get("receiver_last_active")
-        # Note: This session trick only works if the server is running a single process (which is true for Render free tier)
-        if receiver_last_active:
-            try:
-                last = datetime.fromisoformat(receiver_last_active)
-                receiver_online = (datetime.now(timezone.utc) - last) < timedelta(minutes=2)
-            except:
-                pass
-
+    if delivery["receiver_last_active"]:
+        try:
+            r_last = datetime.fromisoformat(delivery["receiver_last_active"]) if isinstance(delivery["receiver_last_active"], str) else delivery["receiver_last_active"]
+            if r_last.tzinfo is None: r_last = r_last.replace(tzinfo=timezone.utc)
+            receiver_online = (datetime.now(timezone.utc) - r_last) < timedelta(minutes=2)
+        except: pass
     
     conn.close()
     
@@ -351,6 +344,7 @@ def get_new_messages(delivery_id):
         "driver_online": driver_online,
         "receiver_online": receiver_online
     })
+
 
 @app.route("/api/admin/check-updates")
 @login_required
